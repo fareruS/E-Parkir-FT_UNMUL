@@ -213,6 +213,21 @@ export function LoginView({
           </form>
         </div>
       </main>
+
+      <footer className="w-full border-t border-[var(--color-rule-soft)] bg-[var(--color-surface)]/75">
+        <div className="mx-auto flex w-full max-w-[740px] flex-wrap items-center justify-between gap-2 px-5 py-4 text-[11px] text-[var(--color-ink-2)] sm:px-8">
+          <span>© 2026 E-Parkir · Fakultas Teknik UNMUL</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>Jl. Sambaliung, Samarinda</span>
+            <a
+              href="mailto:parkir.ft@unmul.ac.id"
+              className="font-medium text-[var(--color-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:text-[var(--color-accent)]"
+            >
+              parkir.ft@unmul.ac.id
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }
