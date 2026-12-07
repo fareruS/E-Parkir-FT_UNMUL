@@ -150,7 +150,7 @@ export const PARKING_ZONES = [
       // A1: NW double row right beside Gedung C chillers & facade (added extra building-side row)
       {
         parent: 'lecture',
-        localCenterX: -1.0,
+        localCenterX: -0.6,
         localCenterZ: -12.85,
         localRotY: 0,
         count: 32,
@@ -161,21 +161,21 @@ export const PARKING_ZONES = [
       // A2: NW middle double row
       {
         parent: 'lecture',
-        localCenterX: -1.0,
+        localCenterX: 0.5,
         localCenterZ: -19.8,
         localRotY: 0,
-        count: 32,
+        count: 34,
         rows: 2,
         pitch: 0.90,
         rowGap: 2.5,
       },
-      // A3: NW outer single row on expanded plaza apron
+      // A3: NW outer single row on expanded plaza apron (clear of West curb & B2)
       {
         parent: 'lecture',
-        localCenterX: 0.6,
+        localCenterX: 2.0,
         localCenterZ: -25.6,
         localRotY: 0,
-        count: 32,
+        count: 35,
         rows: 1,
         pitch: 0.90,
         rowGap: 0,
@@ -186,20 +186,20 @@ export const PARKING_ZONES = [
         localCenterX: -19.1,
         localCenterZ: 0.0,
         localRotY: Math.PI / 2,
-        count: 18,
+        count: 19,
         rows: 1,
-        pitch: 0.92,
+        pitch: 0.90,
         rowGap: 0,
       },
-      // B2: Outer West edge row hugging East curb of the N-S West pathway
+      // B2: Outer West edge row hugging East curb (stops cleanly south of A2/A3)
       {
         parent: 'lecture',
-        localCenterX: -24.8,
-        localCenterZ: -14.1,
+        localCenterX: -29.6,
+        localCenterZ: -9.3,
         localRotY: 0.785,
-        count: 42,
+        count: 33,
         rows: 1,
-        pitch: 0.92,
+        pitch: 0.90,
         rowGap: 0,
       },
       // C: Outer South edge row spanning SW apron corner across Perpustakaan FK north wall
@@ -208,9 +208,9 @@ export const PARKING_ZONES = [
         localCenterX: -29.27,
         localCenterZ: 13.72,
         localRotY: -0.785,
-        count: 30,
+        count: 31,
         rows: 1,
-        pitch: 0.92,
+        pitch: 0.90,
         rowGap: 0,
       },
     ],

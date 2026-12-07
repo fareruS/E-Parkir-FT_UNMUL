@@ -14,6 +14,9 @@ import {
 } from '@/lib/campus3d/layout-data'
 import type { BlockSlot, ParkingArea } from '@/types/parking'
 
+const MOTO_SPRITES = ['moto-0.webp', 'moto-1.webp', 'moto-2.webp', 'moto-3.webp'] as const
+const CAR_SPRITES = ['car-0.webp', 'car-1.webp', 'car-2.webp', 'car-3.webp'] as const
+
 const STALLS_BY_ZONE = (() => {
   const { stalls } = generateAllStalls()
   const grouped = new Map<string, StallSpec[]>()
@@ -167,11 +170,11 @@ export const LotMapView = memo(function LotMapView({
 
         <div className="flex items-center gap-3 text-[11px] font-semibold text-[var(--color-ink-2)]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-[3px] border border-[var(--color-ok)] bg-[var(--color-ok)]/55" />
+            <span className="h-2.5 w-2.5 rounded-[3px] border border-[var(--color-ok)] bg-[var(--color-ok)]/38" />
             Kosong
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-[3px] border border-[var(--color-full)] bg-[var(--color-full)]/65" />
+            <span className="h-2.5 w-2.5 rounded-[3px] border border-[var(--color-full)]/80 bg-[var(--color-full)]/25" />
             Terisi
           </span>
         </div>
@@ -205,8 +208,11 @@ export const LotMapView = memo(function LotMapView({
             className="h-full w-full object-cover"
           />
 
-          {projectedStalls.map(({ slot, leftPct, topPct, widthPct, heightPct, rotDeg }) => {
+          {projectedStalls.map(({ slot, leftPct, topPct, widthPct, heightPct, rotDeg }, idx) => {
             const selected = selectedSlotCode === slot.code
+            const sprite = isCar
+              ? CAR_SPRITES[(idx * 3 + 1) % CAR_SPRITES.length]
+              : MOTO_SPRITES[(idx * 7) % MOTO_SPRITES.length]
             return (
               <button
                 key={`${area.id}-${slot.code}`}
@@ -226,14 +232,30 @@ export const LotMapView = memo(function LotMapView({
                 }}
                 className={`tnum absolute flex cursor-pointer items-center justify-center rounded-[2px] border transition-colors duration-150 ${
                   selected
-                    ? 'z-20 border-[var(--color-accent-ink)] bg-[var(--color-accent)] text-[var(--color-accent-ink)] ring-2 ring-[var(--color-accent)]'
+                    ? 'z-20 border-[var(--color-accent-ink)] bg-[var(--color-accent)]/40 text-[var(--color-accent-ink)] ring-2 ring-[var(--color-accent)]'
                     : slot.occupied
-                      ? 'border-[var(--color-full)] bg-[var(--color-full)]/65 text-[var(--color-accent-ink)] hover:bg-[var(--color-full)]/85'
-                      : 'border-[var(--color-ok)] bg-[var(--color-ok)]/55 text-[var(--color-accent-ink)] hover:bg-[var(--color-ok)]/80'
+                      ? 'border-[var(--color-full)]/80 bg-[var(--color-full)]/20 text-[var(--color-accent-ink)] hover:bg-[var(--color-full)]/35'
+                      : 'border-[var(--color-ok)] bg-[var(--color-ok)]/38 text-[var(--color-accent-ink)] hover:bg-[var(--color-ok)]/60'
                 }`}
               >
+                {slot.occupied && (
+                  <img
+                    src={`${base}maps/sprites/${sprite}`}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    decoding="async"
+                    className="pointer-events-none h-full w-full object-contain"
+                  />
+                )}
                 {isCar && (
-                  <span className="text-[10px] leading-none font-extrabold drop-shadow-xs">
+                  <span
+                    className={`pointer-events-none rounded px-1 py-0.5 text-[9px] leading-none font-extrabold ${
+                      slot.occupied
+                        ? 'absolute bg-[var(--color-ink)]/75 text-[var(--color-accent-ink)]'
+                        : 'text-[var(--color-accent-ink)]'
+                    }`}
+                  >
                     {slot.code}
                   </span>
                 )}
