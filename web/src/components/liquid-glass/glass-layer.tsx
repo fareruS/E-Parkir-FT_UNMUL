@@ -38,7 +38,7 @@
 // and bends what really lies behind it. COPY VERBATIM.
 // MIT — https://github.com/bilalgursen/liquid-glass
 
-import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import {
@@ -509,10 +509,34 @@ export function GlassStyles() {
   )
 }
 
+/** Crisp Apple iOS 26 clear-glass button optics: luminous specular rim, lighter inner groove, airy shadow. */
+const CLEAR_BUTTON_OPTICS: GlassOptics = {
+  inner: 0.16,
+  bevel: 0.68,
+  rim: 1.45,
+  rimWidth: 0.85,
+  fresnel: 1.35,
+  shadow: 0.44,
+  shadowSoftness: 0.72,
+  shadowOffset: 0.52,
+  borderColor: '#ffffff',
+  borderAlpha: 0.72,
+  borderWidth: 1,
+  outlineColor: '#000000',
+  outlineAlpha: 0.08,
+  outlineWidth: 0.75,
+  dark: {
+    borderColor: '#ffffff',
+    borderAlpha: 0.38,
+    outlineColor: '#ffffff',
+    outlineAlpha: 0.08,
+  },
+}
+
 export function GlassLayer({
   material = 'clear',
   droplet = 'none',
-  tint = 0.6,
+  tint,
   blur = 0,
   backdrop,
   live = false,
@@ -535,11 +559,26 @@ export function GlassLayer({
   const roomX = Math.max(0, typeof slack === 'number' ? slack : (slack.x ?? 0))
   const roomY = Math.max(0, typeof slack === 'number' ? slack : (slack.y ?? 0))
   const fixedWidth = typeof slack === 'object' && !!slack.fixedWidth
+  const resolvedTint = tint ?? (material === 'clear' && swell ? 0.34 : 0.6)
+  const resolvedOptics = useMemo<GlassOptics | undefined>(
+    () =>
+      material === 'clear' && swell
+        ? {
+            ...CLEAR_BUTTON_OPTICS,
+            ...optics,
+            dark: {
+              ...CLEAR_BUTTON_OPTICS.dark,
+              ...optics?.dark,
+            },
+          }
+        : optics,
+    [material, swell, optics],
+  )
   // Tint, frost and optics are read on every frame: changing them redraws, never rebuilds.
-  const tuneRef = useRef({ tint, blur, optics, restHeight })
-  tuneRef.current = { tint, blur, optics, restHeight }
+  const tuneRef = useRef({ tint: resolvedTint, blur, optics: resolvedOptics, restHeight })
+  tuneRef.current = { tint: resolvedTint, blur, optics: resolvedOptics, restHeight }
   const pokeRef = useRef<(() => void) | null>(null)
-  useEffect(() => pokeRef.current?.(), [droplet, tint, blur, optics, restHeight])
+  useEffect(() => pokeRef.current?.(), [droplet, resolvedTint, blur, resolvedOptics, restHeight])
   // A pulse plays when the value changes, never for the one the glass was mounted with.
   const pulseRef = useRef<(() => void) | null>(null)
   const pulseHoldRef = useRef(pulseHold)

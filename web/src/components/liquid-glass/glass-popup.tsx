@@ -64,8 +64,8 @@ import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW
 import { GlassStyles, whenSettled, type GlassOptics } from './glass-layer'
 
 const DESIGN_HEIGHT = 120
-/** The control is GlassButton's glass: its tint, no frost, its light and shadow. */
-const TINT = 0.6
+/** The control is clear glass: luminous translucency at rest, no frost, crisp rim. */
+const TINT = 0.34
 /**
  * The surface wears the glass of everything that opens over the page (a dialog's pane has the same
  * values, glass-dialog.tsx), from the moment it leaves the control. It is tuned over a page of
@@ -850,18 +850,28 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       radius: 999,
       bodyX: 0,
       blob: s.blob,
-      bevel: DESIGN_HEIGHT * 0.42,
+      bevel: DESIGN_HEIGHT * lerp(0.29, 0.42, card),
       // The engine scales the shadow with `strength`, so both leave together as the card arrives.
-      shadow: 0.12 * lerp(0.55, 1, s.t),
-      shadowSoftness: 34 * lerp(0.6, 1, s.t),
-      shadowOffset: 22 * lerp(0.5, 1, s.t),
+      shadow: 0.055 * lerp(0.55, 1, s.t),
+      shadowSoftness: 24 * lerp(0.6, 1, s.t),
+      shadowOffset: 12 * lerp(0.5, 1, s.t),
       strength: 1 - card,
       // (Only the surface is frosted, so its rim's frost can be set for the whole lens.)
-      tune: { bendCurve: lerp(1.6, CARD.bendCurve, card), bendDepth: lerp(1, CARD.bendDepth, card), saturation: lerp(1, CARD.saturation, card), frostEdge: CARD.frostEdge, fresnel: 1 - card },
+      tune: {
+        bendCurve: lerp(1.6, CARD.bendCurve, card),
+        bendDepth: lerp(1, CARD.bendDepth, card),
+        saturation: lerp(1, CARD.saturation, card),
+        frostEdge: CARD.frostEdge,
+        inner: lerp(0.16, 1, card),
+        rim: lerp(1.45, 1, card),
+        rimWidth: lerp(0.85, 1, card),
+        fresnel: lerp(1.35, 0, card),
+      },
       color: card > 0 ? mixRgb(tint, cardTint, card) : tint,
-      border: card > 0 ? (lightTone ? [0, 0, 0] : [1, 1, 1]) : undefined,
-      borderAlpha: card > 0 ? card * (lightTone ? LINE.alpha : LINE.darkAlpha) : undefined,
-      borderWidth: card > 0 ? LINE.width : undefined,
+      border: mixRgb([1, 1, 1], lightTone ? [0, 0, 0] : [1, 1, 1], card),
+      borderAlpha: lerp(lightTone ? 0.72 : 0.38, lightTone ? LINE.alpha : LINE.darkAlpha, card),
+      borderWidth: lerp(1, LINE.width, card),
+      outline: card < 1 ? { color: lightTone ? [0, 0, 0] : [1, 1, 1], alpha: (1 - card) * 0.08, width: 0.75 } : undefined,
       surface,
       edgeClear: 0.2,
       cursorLight: card < 0.5,
