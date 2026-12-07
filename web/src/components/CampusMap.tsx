@@ -78,7 +78,7 @@ export const CampusMap = memo(function CampusMap({
   const areaById = useMemo(() => new Map(areas.map((a) => [a.id, a])), [areas])
 
   const base = import.meta.env.BASE_URL || '/'
-  const mapSrc = `${base}maps/campus-topdown-${isDark ? 'sunset' : 'day'}.webp`
+  const mapSrc = `${base}map-assets/campus-topdown-${isDark ? 'sunset' : 'day'}.webp`
 
   const applyTransform = (nextZoom: number, animate = false) => {
     const el = stageRef.current

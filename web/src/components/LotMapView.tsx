@@ -58,7 +58,7 @@ export const LotMapView = memo(function LotMapView({
 
   const vp = ZONE_MAP_VIEWPORTS[area.id]
   const base = import.meta.env.BASE_URL || '/'
-  const mapSrc = `${base}maps/zones/${area.id}-${isDark ? 'sunset' : 'day'}.webp`
+  const mapSrc = `${base}map-assets/zones/${area.id}-${isDark ? 'sunset' : 'day'}.webp`
 
   const applyTransform = (nextZoom: number, animate = false) => {
     const el = stageRef.current
@@ -240,7 +240,7 @@ export const LotMapView = memo(function LotMapView({
               >
                 {slot.occupied && (
                   <img
-                    src={`${base}maps/sprites/${sprite}`}
+                    src={`${base}map-assets/sprites/${sprite}`}
                     alt=""
                     aria-hidden="true"
                     draggable={false}

@@ -114,7 +114,7 @@ function Map3DFallback({
 }) {
   const base = import.meta.env.BASE_URL || '/'
   const toneKey = isDark ? 'sunset' : 'day'
-  const previewSrc = `${base}maps/campus-${enterFromTopDown ? 'topdown' : '3d-poster'}-${toneKey}.webp`
+  const previewSrc = `${base}map-assets/campus-${enterFromTopDown ? 'topdown' : '3d-poster'}-${toneKey}.webp`
 
   return (
     <div
@@ -222,7 +222,7 @@ export function PetaView({
         'campus-topdown-sunset.webp',
       ]) {
         const img = new Image()
-        img.src = `${base}maps/${name}`
+        img.src = `${base}map-assets/${name}`
       }
       void import('@/components/CampusMap3D')
       void import('@/lib/campus3d/model-loader').then((m) =>

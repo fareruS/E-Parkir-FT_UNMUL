@@ -77,6 +77,16 @@ export function CctvVisionPopover({
     }
   }, [open, cameraId, scanTick])
 
+  useEffect(() => {
+    if (!open) return
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setScanTick((n) => n + 1)
+      }
+    }, 60_000)
+    return () => window.clearInterval(id)
+  }, [open])
+
   const info = result?.info ?? null
   const detections = info?.detections ?? []
   const imgW = info?.image_size?.width || 1920

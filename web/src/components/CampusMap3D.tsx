@@ -137,7 +137,7 @@ export const CampusMap3D = memo(function CampusMap3D({
 
   const base = import.meta.env.BASE_URL || '/'
   const toneKey = lighting === 'sunset' ? 'sunset' : 'day'
-  const previewSrc = `${base}maps/campus-${enterFromTopDown ? 'topdown' : '3d-poster'}-${toneKey}.webp`
+  const previewSrc = `${base}map-assets/campus-${enterFromTopDown ? 'topdown' : '3d-poster'}-${toneKey}.webp`
 
   return (
     <div

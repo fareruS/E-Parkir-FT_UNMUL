@@ -28,7 +28,7 @@ export function AreaDetailView({
   onBack: () => void
   onOpenTrend: (areaId: string) => void
 }) {
-  const { areas, refreshAreas } = useApp()
+  const { areas, lastUpdated, refreshAreas } = useApp()
   const baseArea = areas.find((a) => a.id === areaId) ?? areas[0]
   const [detailArea, setDetailArea] = useState<ParkingArea | null>(null)
   const [selectedSlot, setSelectedSlot] = useState<BlockSlot | null>(null)
@@ -36,10 +36,13 @@ export function AreaDetailView({
   const [reloadTick, setReloadTick] = useState(0)
 
   useEffect(() => {
+    setSelectedSlot(null)
+  }, [baseArea.id])
+
+  useEffect(() => {
     let active = true
     let timer = 0
     const startedAt = Date.now()
-    setSelectedSlot(null)
     setLoadingDetail(true)
     eparkirApi
       .fetchAreaDetail(baseArea.id)
@@ -59,7 +62,7 @@ export function AreaDetailView({
       active = false
       clearTimeout(timer)
     }
-  }, [baseArea.id, reloadTick])
+  }, [baseArea.id, lastUpdated, reloadTick])
 
   const area = detailArea ?? baseArea
   const pct =

@@ -48,7 +48,7 @@ interface AppContextValue {
   prepareLogin: (nim: string, password: string) => Promise<UserSession>
   commitLogin: (session: UserSession) => void
   logout: () => Promise<void>
-  refreshAreas: (forceLiveSync?: boolean) => Promise<void>
+  refreshAreas: (forceLiveSync?: boolean, silent?: boolean) => Promise<void>
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined)
@@ -140,31 +140,64 @@ export function AppProvider({ children }: { children: ReactNode }) {
     root.dataset.theme = isDark ? 'dark' : 'light'
   }, [isDark])
 
-  const refreshAreas = useCallback(async (forceLiveSync = false) => {
-    const startedAt = Date.now()
-    setSyncStatus('loading')
-    try {
-      const res = await eparkirApi.fetchAreas(forceLiveSync)
-      const elapsed = Date.now() - startedAt
-      if (elapsed < 300) await new Promise((r) => setTimeout(r, 300 - elapsed))
-      if (res.data.length > 0) {
-        setAreas(res.data)
-        setLastUpdated(res.lastUpdated)
-        setSyncStatus('live')
-        try {
-          localStorage.setItem(CACHED_AREAS_KEY, JSON.stringify(res.data))
-          localStorage.setItem(CACHED_UPDATED_KEY, res.lastUpdated)
-        } catch {}
+  const lastFetchedAtRef = useRef<number>(0)
+
+  const refreshAreas = useCallback(
+    async (forceLiveSync = false, silent = false) => {
+      const startedAt = Date.now()
+      if (!silent) setSyncStatus('loading')
+      try {
+        const res = await eparkirApi.fetchAreas(forceLiveSync)
+        if (!silent) {
+          const elapsed = Date.now() - startedAt
+          if (elapsed < 300) await new Promise((r) => setTimeout(r, 300 - elapsed))
+        }
+        if (res.data.length > 0) {
+          lastFetchedAtRef.current = Date.now()
+          setAreas(res.data)
+          setLastUpdated(res.lastUpdated)
+          setSyncStatus('live')
+          try {
+            localStorage.setItem(CACHED_AREAS_KEY, JSON.stringify(res.data))
+            localStorage.setItem(CACHED_UPDATED_KEY, res.lastUpdated)
+          } catch {}
+        }
+      } catch {
+        if (!silent) {
+          const elapsed = Date.now() - startedAt
+          if (elapsed < 300) await new Promise((r) => setTimeout(r, 300 - elapsed))
+          setSyncStatus('cached')
+        }
       }
-    } catch {
-      const elapsed = Date.now() - startedAt
-      if (elapsed < 300) await new Promise((r) => setTimeout(r, 300 - elapsed))
-      setSyncStatus('cached')
-    }
-  }, [])
+    },
+    [],
+  )
 
   useEffect(() => {
     void refreshAreas()
+  }, [refreshAreas])
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void refreshAreas(false, true)
+      }
+    }, 60_000)
+
+    const onVisibilityChange = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastFetchedAtRef.current >= 60_000
+      ) {
+        void refreshAreas(false, true)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
   }, [refreshAreas])
 
   const setDefaultVehicle = useCallback((vehicle: VehicleFilter) => {
