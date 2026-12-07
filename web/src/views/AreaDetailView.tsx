@@ -9,7 +9,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { CctvVisionPopover } from '@/components/CctvVisionDialog'
 import { LotMapView } from '@/components/LotMapView'
 import { AreaDetailSkeleton } from '@/components/Skeleton'
-import { SlotGridView } from '@/components/SlotGridView'
 import { StatusBadge } from '@/components/StatusBadge'
 import {
   GlassButtonGroup,
@@ -17,7 +16,6 @@ import {
   GlassButtonGroupSeparator,
 } from '@/components/liquid-glass'
 import { useApp } from '@/context/AppContext'
-import { getLotLayout } from '@/data/lotLayouts'
 import { eparkirApi } from '@/services/api'
 import type { BlockSlot, ParkingArea } from '@/types/parking'
 
@@ -63,7 +61,6 @@ export function AreaDetailView({
   }, [baseArea.id])
 
   const area = detailArea ?? baseArea
-  const layout = getLotLayout(area.id)
   const pct =
     area.totalSlots > 0
       ? Math.round((area.availableSlots / area.totalSlots) * 100)
@@ -165,28 +162,13 @@ export function AreaDetailView({
       {loadingDetail ? (
         <AreaDetailSkeleton />
       ) : (
-        <>
-          {/* Spatial Lot Layout if mapped */}
-          {layout && (
-            <div className="mt-6">
-              <LotMapView
-                layout={layout}
-                slots={area.slots}
-                selectedSlotCode={selectedSlot?.code}
-                onSelectSlot={setSelectedSlot}
-              />
-            </div>
-          )}
-
-          {/* Full Row A-D Slot Grid */}
-          <div className="mt-6">
-            <SlotGridView
-              slots={area.slots}
-              selectedSlotCode={selectedSlot?.code}
-              onSelectSlot={setSelectedSlot}
-            />
-          </div>
-        </>
+        <div className="mt-6">
+          <LotMapView
+            area={area}
+            selectedSlotCode={selectedSlot?.code}
+            onSelectSlot={setSelectedSlot}
+          />
+        </div>
       )}
     </div>
   )
