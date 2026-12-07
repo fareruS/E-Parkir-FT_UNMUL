@@ -14,9 +14,9 @@ import { useApp } from '@/context/AppContext'
 import type { VehicleFilter } from '@/types/parking'
 
 const VEHICLES = [
-  { value: 'all' as VehicleFilter, label: 'Semua' },
   { value: 'motor' as VehicleFilter, label: 'Motor' },
   { value: 'mobil' as VehicleFilter, label: 'Mobil' },
+  { value: 'all' as VehicleFilter, label: 'Semua' },
 ] as const
 
 export function QuickPrefsPopover() {
@@ -30,7 +30,7 @@ export function QuickPrefsPopover() {
   } = useApp()
 
   /* shortcut: Switch color prop forbids CSS vars; matches --color-accent in light/dark */
-  const accentHex = isDark ? '#EC6B2B' : '#C9470C'
+  const accentHex = isDark ? '#FF8A54' : '#F46224'
 
   return (
     <GlassPopover from="top">

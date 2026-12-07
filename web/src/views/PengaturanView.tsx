@@ -29,9 +29,9 @@ const THEME_OPTIONS = [
 ] as const
 
 const VEHICLE_OPTIONS = [
-  { value: 'all' as VehicleFilter, label: 'Semua' },
   { value: 'motor' as VehicleFilter, label: 'Motor' },
   { value: 'mobil' as VehicleFilter, label: 'Mobil' },
+  { value: 'all' as VehicleFilter, label: 'Semua' },
 ] as const
 
 export function PengaturanView({
@@ -52,7 +52,7 @@ export function PengaturanView({
   } = useApp()
 
   /* shortcut: Switch color prop forbids CSS vars; matches --color-accent in light/dark */
-  const accentHex = isDark ? '#EC6B2B' : '#C9470C'
+  const accentHex = isDark ? '#FF8A54' : '#F46224'
 
   return (
     <div className="mx-auto max-w-[580px] px-5 pt-8 pb-36 sm:px-8 sm:pt-12">
@@ -65,27 +65,20 @@ export function PengaturanView({
         </h1>
       </header>
 
-      {/* Profile Card */}
+      {/* Centered Profile Card matching mobile design */}
       <section
         aria-label="Identitas mahasiswa"
-        className="mt-7 rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6"
+        className="mt-6 flex flex-col items-center rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-6 text-center shadow-[var(--shadow-card)]"
       >
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-base font-extrabold text-[var(--color-accent)]">
-            {(user?.name ?? 'M').slice(0, 1).toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <h2 className="truncate text-base font-bold text-[var(--color-ink)]">
-              {user?.name ?? 'Mahasiswa UNMUL'}
-            </h2>
-            <p className="tnum text-xs font-medium text-[var(--color-ink-2)]">
-              NIM {user?.nim ?? '—'}
-            </p>
-            <p className="mt-0.5 truncate text-xs font-semibold text-[var(--color-accent)]">
-              {user?.faculty ?? 'Fakultas Teknik UNMUL'}
-            </p>
-          </div>
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-hero-orange)] text-xl font-extrabold text-[var(--color-accent-ink)] shadow-[var(--shadow-card)]">
+          {(user?.name ?? 'M').slice(0, 1).toUpperCase()}
         </div>
+        <h2 className="mt-3.5 text-base font-extrabold text-[var(--color-ink)]">
+          {user?.name ?? 'Mahasiswa UNMUL'}
+        </h2>
+        <p className="tnum mt-0.5 text-xs font-medium text-[var(--color-ink-2)]">
+          NIM {user?.nim ?? '—'} · {user?.faculty ?? 'Fakultas Teknik UNMUL'}
+        </p>
       </section>
 
       {/* Appearance & Map Settings */}

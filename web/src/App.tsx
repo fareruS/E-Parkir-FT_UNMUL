@@ -146,6 +146,7 @@ export function App() {
               <BerandaView
                 onSelectArea={handleOpenAreaDetail}
                 onOpenMap={handleOpenMapForArea}
+                onOpenTrend={handleOpenTrendForArea}
               />
             )}
             {activeTab !== 'beranda' && (

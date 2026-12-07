@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   HelpCircleIcon,
-  ParkingAreaSquareIcon,
+  Moon02Icon,
   SquareLock02Icon,
+  Sun03Icon,
   UserIdVerificationIcon,
   ViewIcon,
   ViewOffSlashIcon,
@@ -17,7 +18,7 @@ export function LoginView({
 }: {
   onOpenAdminSupport: () => void
 }) {
-  const { prepareLogin, commitLogin } = useApp()
+  const { isDark, setThemeMode, prepareLogin, commitLogin } = useApp()
   const [nim, setNim] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -93,58 +94,111 @@ export function LoginView({
         unlocking ? 'ios-lock-exit' : ''
       }`}
     >
-      {/* Top Bar */}
-      <header className="w-full border-b border-[var(--color-rule-soft)] bg-[var(--color-surface)]/85">
-        <div className="mx-auto flex h-14 w-full max-w-[740px] items-center justify-between px-5 sm:px-8">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-accent)] text-[var(--color-accent-ink)]">
-              <HugeiconsIcon
-                icon={ParkingAreaSquareIcon}
-                size={17}
-                strokeWidth={2}
-              />
-            </span>
-            <span className="text-[15px] font-extrabold tracking-[-0.02em] text-[var(--color-ink)]">
-              E-Parkir
-            </span>
-          </div>
+      {/* Orange Wave Hero matching original mobile app */}
+      <header className="relative overflow-hidden bg-[var(--color-hero-orange)] pt-10 pb-20 text-[var(--color-accent-ink)] sm:pt-12 sm:pb-24">
+        {/* Top-right Theme Switch Button */}
+        <button
+          type="button"
+          onClick={() => setThemeMode(isDark ? 'light' : 'dark')}
+          aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+          className="absolute top-4 right-4 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--color-accent-ink)]/35 bg-[var(--color-accent-ink)]/18 text-[var(--color-accent-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-accent-ink)]/28 sm:top-6 sm:right-6"
+        >
+          <HugeiconsIcon
+            icon={isDark ? Sun03Icon : Moon02Icon}
+            size={19}
+            strokeWidth={2}
+          />
+        </button>
 
-          <button
-            type="button"
-            onClick={onOpenAdminSupport}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[var(--color-ink-2)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)]"
-          >
-            <HugeiconsIcon icon={HelpCircleIcon} size={16} strokeWidth={2} />
-            <span>Bantuan</span>
-          </button>
+        {/* Subtle geometric parking bay motif (solid strokes only, no gradients) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 400 180"
+          preserveAspectRatio="xMidYMin slice"
+          className="pointer-events-none absolute inset-x-0 top-0 h-36 w-full opacity-20"
+        >
+          <g transform="translate(20, 8) rotate(-5 200 60)">
+            {[0, 34, 68, 102, 136, 170, 204, 238, 272, 306, 340].map((x) => (
+              <rect
+                key={x}
+                x={x}
+                y={6}
+                width="26"
+                height="44"
+                rx="4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+            ))}
+            {[0, 22, 44, 66, 88, 110, 132, 154, 176, 198, 220, 242, 264, 286, 308, 330].map(
+              (x, idx) => (
+                <rect
+                  key={`m-${x}`}
+                  x={x}
+                  y={70}
+                  width="14"
+                  height="28"
+                  rx="3"
+                  fill={idx % 3 === 0 ? 'currentColor' : 'none'}
+                  fillOpacity={idx % 3 === 0 ? 0.25 : 0}
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                />
+              ),
+            )}
+          </g>
+        </svg>
+
+        {/* Centered P Emblem + Title */}
+        <div className="relative z-10 mx-auto flex max-w-[420px] flex-col items-center px-6 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-[18px] bg-[var(--color-surface)] text-[26px] font-black tracking-[-0.03em] text-[var(--color-accent)] shadow-[var(--shadow-dock)]">
+            P
+          </div>
+          <p className="mt-4 text-[11px] font-bold tracking-[0.14em] text-[var(--color-accent-ink)]/90 uppercase">
+            E-PARKIR · FT UNMUL
+          </p>
+          <h1 className="mt-1 text-[1.85rem] font-extrabold leading-tight tracking-[-0.03em] text-[var(--color-accent-ink)]">
+            Masuk
+          </h1>
+          <p className="mt-1 text-xs font-medium text-[var(--color-accent-ink)]/90">
+            Pakai NIM dan kata sandi AIS Unmul
+          </p>
         </div>
+
+        {/* Layered Bottom Wave Curve */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-x-0 -bottom-px h-14 w-full sm:h-16"
+        >
+          <path
+            d="M0,36 C320,96 680,-4 1080,48 C1260,72 1370,60 1440,42 L1440,120 L0,120 Z"
+            fill="var(--color-hero-orange-deep)"
+            fillOpacity="0.45"
+          />
+          <path
+            d="M0,58 C360,8 780,104 1140,44 C1290,20 1385,34 1440,48 L1440,120 L0,120 Z"
+            fill="var(--color-paper)"
+          />
+        </svg>
       </header>
 
-      {/* Centered Elevated Card */}
-      <main className="flex flex-1 items-center justify-center px-5 py-8 sm:px-6 sm:py-12">
-        <div className="w-full max-w-[420px] rounded-[28px] border border-[var(--color-rule)] bg-[var(--color-surface)] px-6 py-8 shadow-[var(--shadow-card)] sm:px-8 sm:py-9">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[14px] bg-[var(--color-accent)] text-[var(--color-accent-ink)]">
-            <HugeiconsIcon icon={ParkingAreaSquareIcon} size={24} strokeWidth={2} />
-          </div>
-
-          <h1 className="mt-5 text-center text-[1.45rem] font-extrabold tracking-[-0.03em] text-[var(--color-ink)] sm:text-[1.6rem]">
-            Masuk ke E-Parkir
-          </h1>
-          <p className="mx-auto mt-1.5 max-w-[300px] text-center text-xs leading-relaxed text-[var(--color-ink-2)]">
-            Masuk dengan akun AIS Unmul untuk pantau slot parkir Fakultas Teknik.
-          </p>
-
+      {/* Overlapping Elevated Login Card */}
+      <main className="relative z-10 mx-auto -mt-12 flex w-full max-w-[420px] flex-1 flex-col items-center px-5 pb-8 sm:-mt-14">
+        <div className="w-full rounded-[28px] border border-[var(--color-rule)] bg-[var(--color-surface)] px-6 py-7 shadow-[var(--shadow-dock)] sm:px-7 sm:py-8">
           <form
             onSubmit={handleFormSubmit}
             noValidate
-            className="mt-7 flex flex-col gap-4"
+            className="flex flex-col gap-4"
           >
             <div>
               <label
                 htmlFor="login-nim"
                 className="block text-xs font-semibold text-[var(--color-ink)]"
               >
-                NIM Mahasiswa
+                NIM
               </label>
               <div className="relative mt-1.5">
                 <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[var(--color-ink-3)]">
@@ -159,18 +213,27 @@ export function LoginView({
                   placeholder="2509116041"
                   value={nim}
                   onChange={(e) => setNim(e.target.value)}
-                  className="tnum min-h-[46px] w-full rounded-[12px] border border-[var(--color-rule)] bg-[var(--color-paper)] pr-3.5 pl-10 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-3)] disabled:opacity-60"
+                  className="tnum min-h-[46px] w-full rounded-[14px] border border-[var(--color-rule)] bg-[var(--color-paper)] pr-3.5 pl-10 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-3)] disabled:opacity-60"
                 />
               </div>
             </div>
 
             <div>
-              <label
-                htmlFor="login-password"
-                className="block text-xs font-semibold text-[var(--color-ink)]"
-              >
-                Kata Sandi AIS
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="login-password"
+                  className="block text-xs font-semibold text-[var(--color-ink)]"
+                >
+                  Kata sandi
+                </label>
+                <button
+                  type="button"
+                  onClick={onOpenAdminSupport}
+                  className="cursor-pointer text-[11px] font-semibold text-[var(--color-accent)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-80"
+                >
+                  Lupa kata sandi?
+                </button>
+              </div>
               <div className="relative mt-1.5">
                 <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[var(--color-ink-3)]">
                   <HugeiconsIcon icon={SquareLock02Icon} size={17} strokeWidth={1.9} />
@@ -180,10 +243,10 @@ export function LoginView({
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   disabled={submitting}
-                  placeholder="Masukkan kata sandi"
+                  placeholder="Kata sandi AIS Unmul"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="min-h-[46px] w-full rounded-[12px] border border-[var(--color-rule)] bg-[var(--color-paper)] pr-11 pl-10 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-3)] disabled:opacity-60"
+                  className="min-h-[46px] w-full rounded-[14px] border border-[var(--color-rule)] bg-[var(--color-paper)] pr-11 pl-10 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-3)] disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -219,13 +282,27 @@ export function LoginView({
                 successLabel="Berhasil"
                 resetAfter={0}
                 onAction={handleLoginAction}
-                className="bg-[var(--color-accent)] font-bold text-[var(--color-accent-ink)]"
+                className="w-full bg-[var(--color-hero-orange)] font-bold text-[var(--color-accent-ink)]"
               >
-                Masuk dengan AIS
+                Masuk
               </GlassActionButton>
             </div>
           </form>
         </div>
+
+        <button
+          type="button"
+          onClick={onOpenAdminSupport}
+          className="mt-5 inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[var(--color-ink-2)] transition-colors duration-200 ease-[var(--ease-out)] hover:text-[var(--color-ink)]"
+        >
+          <HugeiconsIcon icon={HelpCircleIcon} size={15} strokeWidth={2} />
+          <span>
+            Butuh bantuan?{' '}
+            <strong className="font-bold text-[var(--color-accent)]">
+              Hubungi admin
+            </strong>
+          </span>
+        </button>
       </main>
 
       <footer className="w-full border-t border-[var(--color-rule-soft)] bg-[var(--color-surface)]/75">
