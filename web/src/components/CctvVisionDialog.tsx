@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AiScanIcon, CctvCameraIcon, RefreshIcon } from '@hugeicons/core-free-icons'
+import { CctvCameraIcon, RefreshIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { SkeletonBlock } from '@/components/Skeleton'
 import { StatusBadge } from '@/components/StatusBadge'
 import {
-  GlassDialog,
-  GlassDialogClose,
-  GlassDialogContent,
-  GlassDialogDescription,
-  GlassDialogFooter,
-  GlassDialogTitle,
-} from '@/components/liquid-glass/glass-dialog'
+  GlassPopover,
+  GlassPopoverClose,
+  GlassPopoverContent,
+  GlassPopoverTitle,
+  GlassPopoverTrigger,
+} from '@/components/liquid-glass/glass-popover'
 import type { ParkingArea } from '@/types/parking'
 
 interface VisionBox {
@@ -39,35 +38,9 @@ const MOTOR_PHOTO_DETECTIONS: readonly VisionBox[] = [
   { code: 'B07', occupied: false, confidence: 97, x: 824, y: 330, w: 98, h: 104 },
 ]
 
-function formatWitaNow(): string {
-  try {
-    const now = new Date()
-    const formatted = new Intl.DateTimeFormat('id-ID', {
-      timeZone: 'Asia/Makassar',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(now)
-    return `${formatted.replace(':', '.')} WITA`
-  } catch {
-    return 'Baru saja WITA'
-  }
-}
-
-export function CctvVisionDialog({
-  open,
-  onOpenChange,
-  area,
-  lastUpdated,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  area: ParkingArea
-  lastUpdated: string
-}) {
-  const [showAnnotations, setShowAnnotations] = useState(true)
+export function CctvVisionPopover({ area }: { area: ParkingArea }) {
+  const [open, setOpen] = useState(false)
   const [scanning, setScanning] = useState(false)
-  const [scanTime, setScanTime] = useState(lastUpdated)
   const [imageFailed, setImageFailed] = useState(false)
   const [focusedSlotCode, setFocusedSlotCode] = useState<string | null>(null)
 
@@ -87,12 +60,11 @@ export function CctvVisionDialog({
 
   useEffect(() => {
     if (!open) return
-    setScanTime(lastUpdated)
     setFocusedSlotCode(null)
     setScanning(true)
-    const timer = window.setTimeout(() => setScanning(false), 320)
+    const timer = window.setTimeout(() => setScanning(false), 300)
     return () => window.clearTimeout(timer)
-  }, [open, area.id, lastUpdated])
+  }, [open, area.id])
 
   const slotDetections = useMemo<VisionBox[]>(() => {
     const sample = area.slots.slice(0, 12)
@@ -125,37 +97,45 @@ export function CctvVisionDialog({
 
   const handleRescan = () => {
     setScanning(true)
-    window.setTimeout(() => {
-      setScanTime(formatWitaNow())
-      setScanning(false)
-    }, 320)
+    window.setTimeout(() => setScanning(false), 300)
   }
 
   const occupiedCount = Math.max(0, area.totalSlots - area.availableSlots)
   const vehicleLabel = area.vehicle === 'motor' ? 'Motor' : 'Mobil'
+  const cleanName = area.shortName.replace(/\s*·\s*/g, ' ')
 
   return (
-    <GlassDialog open={open} onOpenChange={onOpenChange}>
-      <GlassDialogContent className="w-[min(38rem,calc(100%-1.5rem))]! rounded-[32px]! p-4! sm:p-5!">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-start gap-2.5">
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-              <HugeiconsIcon icon={CctvCameraIcon} size={18} strokeWidth={2} />
+    <GlassPopover open={open} onOpenChange={setOpen} from="top">
+      <GlassPopoverTrigger className="h-10 gap-2 px-4 text-xs font-semibold text-[var(--color-ink)]">
+        <HugeiconsIcon
+          icon={CctvCameraIcon}
+          size={15}
+          strokeWidth={2}
+          className="text-[var(--color-accent)]"
+        />
+        Lihat CCTV
+      </GlassPopoverTrigger>
+
+      <GlassPopoverContent
+        over="edge"
+        side="bottom"
+        align="start"
+        className="w-[min(34rem,calc(100vw-2rem))]! rounded-[28px]! p-3.5! sm:p-4!"
+      >
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+              <HugeiconsIcon icon={CctvCameraIcon} size={16} strokeWidth={2} />
             </span>
-            <div className="min-w-0">
-              <GlassDialogTitle className="truncate text-[var(--color-ink)]">
-                CCTV · {area.shortName}
-              </GlassDialogTitle>
-              <GlassDialogDescription className="mt-0.5! text-xs! leading-snug! text-[var(--color-ink-2)] opacity-100!">
-                Hasil pemindaian computer vision (YOLOv8n-Parkir) · {area.entryLabel}
-              </GlassDialogDescription>
-            </div>
+            <GlassPopoverTitle className="truncate px-0! text-[15px] font-bold text-[var(--color-ink)]">
+              CCTV {cleanName}
+            </GlassPopoverTitle>
           </div>
           <StatusBadge status={area.status} />
         </div>
 
-        {/* 16:9 CCTV Frame + CV Bounding Box Overlay */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-[20px] border border-[var(--color-rule)] bg-neutral-900">
+        {/* 16:9 CCTV Frame + Annotated Bounding Boxes */}
+        <div className="relative aspect-video w-full overflow-hidden rounded-[18px] border border-[var(--color-rule)] bg-neutral-900">
           {scanning ? (
             <div
               aria-busy="true"
@@ -163,8 +143,8 @@ export function CctvVisionDialog({
             >
               <SkeletonBlock className="h-32 w-5/6 rounded-[14px] opacity-40" />
               <div className="flex w-5/6 items-center justify-between gap-3">
-                <SkeletonBlock className="h-3.5 w-36 opacity-40" />
-                <SkeletonBlock className="h-3.5 w-24 opacity-40" />
+                <SkeletonBlock className="h-3.5 w-32 opacity-40" />
+                <SkeletonBlock className="h-3.5 w-20 opacity-40" />
               </div>
               <p className="text-[11px] font-medium text-neutral-300">
                 Memindai frame CCTV...
@@ -175,7 +155,7 @@ export function CctvVisionDialog({
               {cctvImageUrl && !imageFailed ? (
                 <img
                   src={cctvImageUrl}
-                  alt={`Tangkapan CCTV ${area.shortName}`}
+                  alt={`Tangkapan CCTV ${cleanName}`}
                   onError={() => setImageFailed(true)}
                   className="h-full w-full object-cover select-none"
                 />
@@ -183,7 +163,7 @@ export function CctvVisionDialog({
                 <svg
                   viewBox="0 0 960 540"
                   role="img"
-                  aria-label={`Tampilan kamera overhead ${area.shortName}`}
+                  aria-label={`Tampilan kamera overhead ${cleanName}`}
                   className="h-full w-full bg-neutral-800"
                 >
                   <rect x="0" y="0" width="960" height="540" fill="oklch(28% 0.012 240)" />
@@ -238,11 +218,11 @@ export function CctvVisionDialog({
                 </svg>
               )}
 
-              {showAnnotations && detections.length > 0 && (
+              {detections.length > 0 && (
                 <svg
                   viewBox="0 0 960 540"
                   className="absolute inset-0 h-full w-full"
-                  aria-label="Anotasi deteksi slot computer vision"
+                  aria-label="Anotasi deteksi slot parkir"
                 >
                   {detections.map((box) => {
                     const isFocused = focusedSlotCode === box.code
@@ -315,86 +295,49 @@ export function CctvVisionDialog({
                 </svg>
               )}
 
-              {/* Top-left Camera & Scan Timestamp HUD */}
-              <div className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-neutral-950/75 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                <span className="tnum">
-                  CAM-{area.vehicle === 'motor' ? 'MTR' : 'MBL'} · {scanTime}
-                </span>
-              </div>
+              {focusedBox && (
+                <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-neutral-950/75 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
+                  <span className="tnum">
+                    Slot {focusedBox.code} · {focusedBox.occupied ? vehicleLabel : 'Kosong'}
+                  </span>
+                </div>
+              )}
 
-              {/* Bottom-right Model Count HUD */}
               <div className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-neutral-950/75 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
                 <span className="tnum">
-                  YOLOv8n · {area.availableSlots} kosong / {occupiedCount} terisi
+                  {area.availableSlots} kosong · {occupiedCount} terisi
                 </span>
               </div>
             </>
           )}
         </div>
 
-        {/* Telemetry & Annotation Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 px-1">
-          <div className="min-w-0 text-[11px] text-[var(--color-ink-2)]">
-            {focusedBox ? (
-              <span className="tnum font-semibold text-[var(--color-ink)]">
-                Slot {focusedBox.code}:{' '}
-                {focusedBox.occupied ? `Terisi (${vehicleLabel})` : 'Kosong'} · akurasi{' '}
-                {focusedBox.confidence}%
-              </span>
-            ) : (
-              <div className="flex items-center gap-3 font-medium">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[var(--color-ok)]" />
-                  Kosong
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[var(--color-full)]" />
-                  Terisi
-                </span>
-              </div>
-            )}
-          </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-glass-pick=""
+            onClick={handleRescan}
+            disabled={scanning}
+            aria-label="Segarkan Frame CCTV"
+            className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-current/8 px-4 text-xs font-semibold text-[var(--color-ink)] transition-colors duration-150 hover:bg-current/12 disabled:opacity-50"
+          >
+            <HugeiconsIcon
+              icon={RefreshIcon}
+              size={14}
+              strokeWidth={2}
+              className={scanning ? 'animate-spin' : undefined}
+            />
+            <span>Segarkan</span>
+          </button>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              aria-pressed={showAnnotations}
-              onClick={() => setShowAnnotations((prev) => !prev)}
-              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition-colors duration-200 ease-[var(--ease-out)] ${
-                showAnnotations
-                  ? 'border-[var(--color-accent)]/35 bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-                  : 'border-[var(--color-rule)] bg-current/5 text-[var(--color-ink)]'
-              }`}
-            >
-              <HugeiconsIcon icon={AiScanIcon} size={13} strokeWidth={2} />
-              <span>Anotasi CV</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleRescan}
-              disabled={scanning}
-              aria-label="Segarkan Frame CCTV"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-current/5 px-3 text-[11px] font-semibold text-[var(--color-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-current/10 disabled:opacity-50"
-            >
-              <HugeiconsIcon
-                icon={RefreshIcon}
-                size={13}
-                strokeWidth={2}
-                className={scanning ? 'animate-spin' : undefined}
-              />
-              <span>Segarkan</span>
-            </button>
-          </div>
-        </div>
-
-        <GlassDialogFooter>
-          <GlassDialogClose variant="quiet" className="text-[var(--color-ink)]">
+          <GlassPopoverClose
+            variant="quiet"
+            className="flex-1 text-xs text-[var(--color-ink)]"
+          >
             Tutup
-          </GlassDialogClose>
-        </GlassDialogFooter>
-      </GlassDialogContent>
-    </GlassDialog>
+          </GlassPopoverClose>
+        </div>
+      </GlassPopoverContent>
+    </GlassPopover>
   )
 }
