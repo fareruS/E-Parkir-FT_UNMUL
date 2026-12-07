@@ -41,6 +41,32 @@ export function filterAreasByVehicle(areas, filter) {
   return areas.filter((a) => a.vehicle === filter)
 }
 
+function compareByAvailability(a, b) {
+  if (b.availableSlots !== a.availableSlots) {
+    return b.availableSlots - a.availableSlots
+  }
+  const ratioA = a.totalSlots > 0 ? a.availableSlots / a.totalSlots : 0
+  const ratioB = b.totalSlots > 0 ? b.availableSlots / b.totalSlots : 0
+  return ratioB - ratioA
+}
+
+export function sortAreasByAvailability(areas) {
+  return [...areas].sort((a, b) => {
+    const aFull = a.status === 'Penuh' || a.availableSlots <= 0
+    const bFull = b.status === 'Penuh' || b.availableSlots <= 0
+    if (aFull !== bFull) return aFull ? 1 : -1
+    return compareByAvailability(a, b)
+  })
+}
+
+export function pickRecommendedArea(areas) {
+  const candidates = areas.filter(
+    (area) => area.status !== 'Penuh' && area.availableSlots > 0,
+  )
+  if (candidates.length === 0) return null
+  return [...candidates].sort(compareByAvailability)[0]
+}
+
 export function summarizeCapacity(areas) {
   let available = 0
   let total = 0

@@ -25,6 +25,8 @@ export function computeAreaStatus(available: number, total: number): AreaStatus
 export function computeCrowdLevel(pct: number): 'Sepi' | 'Sedang' | 'Ramai'
 export function resolveProdiFaculty(nim: string, current?: string): string
 export function filterAreasByVehicle(areas: ParkingArea[], filter: VehicleFilter): ParkingArea[]
+export function sortAreasByAvailability(areas: ParkingArea[]): ParkingArea[]
+export function pickRecommendedArea(areas: ParkingArea[]): ParkingArea | null
 export function summarizeCapacity(areas: ParkingArea[]): {
   available: number
   total: number

@@ -4,8 +4,10 @@ import {
   computeAreaStatus,
   computeCrowdLevel,
   filterAreasByVehicle,
+  pickRecommendedArea,
   resolveLayoutSlots,
   resolveProdiFaculty,
+  sortAreasByAvailability,
   summarizeCapacity,
 } from '../src/lib/parking-core.js'
 
@@ -63,4 +65,23 @@ test('resolveLayoutSlots maps codes case-insensitively with index fallback', () 
   assert.equal(resolved[0].slot.occupied, true)
   assert.equal(resolved[1].slot.code, 'A02')
   assert.equal(resolved[1].slot.occupied, false)
+})
+
+test('sortAreasByAvailability and pickRecommendedArea prioritize available slots and handle all-full', () => {
+  const mixed = [
+    { id: 'full', status: 'Penuh', availableSlots: 0, totalSlots: 24 },
+    { id: 'small', status: 'Tersedia', availableSlots: 12, totalSlots: 20 },
+    { id: 'big', status: 'Tersedia', availableSlots: 12, totalSlots: 60 },
+    { id: 'top', status: 'Tersedia', availableSlots: 28, totalSlots: 80 },
+  ]
+  const sorted = sortAreasByAvailability(mixed)
+  assert.deepEqual(
+    sorted.map((a) => a.id),
+    ['top', 'small', 'big', 'full'],
+  )
+  assert.equal(pickRecommendedArea(mixed)?.id, 'top')
+  assert.equal(
+    pickRecommendedArea([{ id: 'x', status: 'Penuh', availableSlots: 0, totalSlots: 24 }]),
+    null,
+  )
 })
