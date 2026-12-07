@@ -1,0 +1,106 @@
+/* Axis: paper-band=light (dark toggle supported) · display-style=grotesk-sans · accent-hue=warm */
+:root {
+  --color-paper: oklch(97.8% 0.005 70);
+  --color-paper-2: oklch(94.8% 0.008 68);
+  --color-surface: oklch(99.2% 0.003 70);
+  --color-ink: oklch(20.5% 0.012 50);
+  --color-ink-2: oklch(45.5% 0.014 55);
+  --color-ink-3: oklch(60.0% 0.010 60);
+  --color-rule: oklch(88.5% 0.010 65);
+  --color-rule-soft: oklch(92.5% 0.007 68);
+
+  /* FT UNMUL burnt orange primary + slate-cobalt engineering complement */
+  --color-accent: oklch(55.5% 0.195 39);
+  --color-accent-hover: oklch(49.5% 0.195 38);
+  --color-accent-soft: oklch(94.5% 0.036 46);
+  --color-accent-ink: oklch(98.5% 0.004 70);
+  --color-complement: oklch(45.0% 0.080 240);
+  --color-complement-soft: oklch(93.5% 0.025 240);
+  --color-focus: oklch(55.5% 0.195 39);
+
+  /* Semantic parking capacity tokens */
+  --color-ok: oklch(48.0% 0.145 148);
+  --color-ok-bg: oklch(93.5% 0.045 148);
+  --color-warn: oklch(56.0% 0.145 72);
+  --color-warn-bg: oklch(94.5% 0.055 78);
+  --color-full: oklch(52.0% 0.190 26);
+  --color-full-bg: oklch(94.0% 0.045 24);
+
+  /* Campus plan architectural surfaces */
+  --color-map-ground: oklch(94.8% 0.010 230);
+  --color-map-grass: oklch(91.5% 0.032 148);
+  --color-map-road: oklch(86.0% 0.014 235);
+  --color-map-road-edge: oklch(72.0% 0.018 235);
+  --color-map-pond: oklch(87.0% 0.055 225);
+  --color-map-roof: oklch(42.0% 0.028 240);
+
+  --glass-surface: oklch(97.8% 0.005 70);
+
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+
+  --shadow-card: 0 2px 10px oklch(20% 0.015 50 / 0.05), 0 1px 2px oklch(20% 0.015 50 / 0.04);
+  --shadow-dock: 0 10px 30px oklch(20% 0.015 50 / 0.11), 0 2px 8px oklch(20% 0.015 50 / 0.05);
+
+  --z-base: 1;
+  --z-raised: 20;
+  --z-sticky: 35;
+  --z-sheet: 50;
+  --z-popover: 60;
+}
+
+:root.dark {
+  --color-paper: oklch(16.5% 0.008 55);
+  --color-paper-2: oklch(21.0% 0.010 55);
+  --color-surface: oklch(24.5% 0.011 55);
+  --color-ink: oklch(95.5% 0.006 70);
+  --color-ink-2: oklch(73.0% 0.010 65);
+  --color-ink-3: oklch(56.0% 0.010 60);
+  --color-rule: oklch(32.5% 0.012 55);
+  --color-rule-soft: oklch(27.5% 0.010 55);
+
+  --color-accent: oklch(67.5% 0.185 40);
+  --color-accent-hover: oklch(72.5% 0.180 42);
+  --color-accent-soft: oklch(28.5% 0.065 40);
+  --color-accent-ink: oklch(98.5% 0.004 70);
+  --color-complement: oklch(68.0% 0.085 240);
+  --color-complement-soft: oklch(27.0% 0.035 240);
+  --color-focus: oklch(67.5% 0.185 40);
+
+  --color-ok: oklch(72.0% 0.145 148);
+  --color-ok-bg: oklch(25.5% 0.045 148);
+  --color-warn: oklch(78.0% 0.145 78);
+  --color-warn-bg: oklch(27.5% 0.045 72);
+  --color-full: oklch(72.0% 0.170 26);
+  --color-full-bg: oklch(26.5% 0.055 26);
+
+  --color-map-ground: oklch(19.0% 0.012 240);
+  --color-map-grass: oklch(23.5% 0.040 150);
+  --color-map-road: oklch(28.0% 0.015 240);
+  --color-map-road-edge: oklch(38.0% 0.018 240);
+  --color-map-pond: oklch(26.0% 0.055 225);
+  --color-map-roof: oklch(37.0% 0.025 240);
+
+  --glass-surface: oklch(16.5% 0.008 55);
+
+  --shadow-card: 0 4px 14px oklch(8% 0.005 55 / 0.36);
+  --shadow-dock: 0 12px 32px oklch(8% 0.005 55 / 0.45);
+}

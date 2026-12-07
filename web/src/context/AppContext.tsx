@@ -1,0 +1,259 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
+import { INITIAL_PARKING_AREAS } from '@/data/parkingData'
+import { resolveProdiFaculty } from '@/lib/parking-core'
+import { ApiHttpError, eparkirApi } from '@/services/api'
+import type {
+  MapMode,
+  ParkingArea,
+  SyncStatus,
+  ThemeMode,
+  UserSession,
+  VehicleFilter,
+} from '@/types/parking'
+
+const SESSION_KEY = 'eparkir_session'
+const THEME_KEY = 'eparkir_theme'
+const MAP_MODE_KEY = 'eparkir_map_mode'
+const DEFAULT_VEHICLE_KEY = 'eparkir_default_vehicle'
+const CACHED_AREAS_KEY = 'eparkir_cached_areas'
+const CACHED_UPDATED_KEY = 'eparkir_cached_updated'
+
+interface AppContextValue {
+  user: UserSession | null
+  areas: ParkingArea[]
+  lastUpdated: string
+  syncStatus: SyncStatus
+  themeMode: ThemeMode
+  mapMode: MapMode
+  isDark: boolean
+  selectedTrendAreaId: string
+  setSelectedTrendAreaId: (id: string) => void
+  selectedMapAreaId: string
+  setSelectedMapAreaId: (id: string) => void
+  defaultVehicle: VehicleFilter
+  setDefaultVehicle: (vehicle: VehicleFilter) => void
+  setThemeMode: (mode: ThemeMode) => void
+  setMapMode: (mode: MapMode) => void
+  login: (nim: string, password: string) => Promise<void>
+  logout: () => Promise<void>
+  refreshAreas: () => Promise<void>
+}
+
+const AppContext = createContext<AppContextValue | undefined>(undefined)
+
+function safeRead<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : null
+  } catch {
+    return null
+  }
+}
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<UserSession | null>(() => {
+    const saved = safeRead<UserSession>(SESSION_KEY)
+    if (!saved) return null
+    return {
+      ...saved,
+      faculty: resolveProdiFaculty(saved.nim, saved.faculty),
+    }
+  })
+
+  const [areas, setAreas] = useState<ParkingArea[]>(() => {
+    const saved = safeRead<ParkingArea[]>(CACHED_AREAS_KEY)
+    return Array.isArray(saved) && saved.length > 0 ? saved : INITIAL_PARKING_AREAS
+  })
+
+  const [lastUpdated, setLastUpdated] = useState<string>(() => {
+    try {
+      return localStorage.getItem(CACHED_UPDATED_KEY) ?? '10.24 WITA'
+    } catch {
+      return '10.24 WITA'
+    }
+  })
+
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle')
+
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
+    try {
+      const v = localStorage.getItem(THEME_KEY)
+      if (v === 'light' || v === 'dark' || v === 'system') return v
+    } catch {}
+    return 'light'
+  })
+
+  const [mapMode, setMapModeState] = useState<MapMode>(() => {
+    try {
+      const v = localStorage.getItem(MAP_MODE_KEY)
+      if (v === '2d' || v === '3d') return v
+    } catch {}
+    return '2d'
+  })
+
+  const [defaultVehicle, setDefaultVehicleState] = useState<VehicleFilter>(() => {
+    try {
+      const v = localStorage.getItem(DEFAULT_VEHICLE_KEY)
+      if (v === 'motor' || v === 'mobil' || v === 'all') return v
+    } catch {}
+    return 'all'
+  })
+
+  const [systemDark, setSystemDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-color-scheme: dark)').matches,
+  )
+
+  const [selectedTrendAreaId, setSelectedTrendAreaId] = useState('gedung-c-motor')
+  const [selectedMapAreaId, setSelectedMapAreaId] = useState('gedung-c-motor')
+
+  useEffect(() => {
+    const mql = window.matchMedia?.('(prefers-color-scheme: dark)')
+    if (!mql) return
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
+
+  const isDark = themeMode === 'dark' || (themeMode === 'system' && systemDark)
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('dark', isDark)
+    root.dataset.theme = isDark ? 'dark' : 'light'
+  }, [isDark])
+
+  const refreshAreas = useCallback(async () => {
+    setSyncStatus((prev) => (prev === 'idle' ? 'loading' : prev))
+    try {
+      const res = await eparkirApi.fetchAreas()
+      if (res.data.length > 0) {
+        setAreas(res.data)
+        setLastUpdated(res.lastUpdated)
+        setSyncStatus('live')
+        try {
+          localStorage.setItem(CACHED_AREAS_KEY, JSON.stringify(res.data))
+          localStorage.setItem(CACHED_UPDATED_KEY, res.lastUpdated)
+        } catch {}
+      }
+    } catch {
+      setSyncStatus('cached')
+    }
+  }, [])
+
+  useEffect(() => {
+    void refreshAreas()
+  }, [refreshAreas])
+
+  const setDefaultVehicle = useCallback((vehicle: VehicleFilter) => {
+    setDefaultVehicleState(vehicle)
+    try {
+      localStorage.setItem(DEFAULT_VEHICLE_KEY, vehicle)
+    } catch {}
+  }, [])
+
+  const setThemeMode = useCallback((mode: ThemeMode) => {
+    setThemeModeState(mode)
+    try {
+      localStorage.setItem(THEME_KEY, mode)
+    } catch {}
+  }, [])
+
+  const setMapMode = useCallback((mode: MapMode) => {
+    setMapModeState(mode)
+    try {
+      localStorage.setItem(MAP_MODE_KEY, mode)
+    } catch {}
+  }, [])
+
+  const login = useCallback(async (nim: string, password: string) => {
+    let session: UserSession
+    try {
+      session = await eparkirApi.loginAis(nim, password)
+    } catch (err) {
+      if (err instanceof ApiHttpError && err.status >= 400 && err.status < 500) {
+        throw err
+      }
+      // Offline/static deployment fallback matching mobile AppContext behavior
+      session = {
+        nim,
+        name:
+          nim === '2509116041'
+            ? 'Ahmad Fajar Novia'
+            : `Mahasiswa ${nim.slice(-4)}`,
+        faculty: resolveProdiFaculty(nim),
+      }
+    }
+    setUser(session)
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+    } catch {}
+  }, [])
+
+  const logout = useCallback(async () => {
+    try {
+      await eparkirApi.logoutAis(user?.token)
+    } catch {}
+    setUser(null)
+    try {
+      localStorage.removeItem(SESSION_KEY)
+    } catch {}
+  }, [user?.token])
+
+  const value = useMemo<AppContextValue>(
+    () => ({
+      user,
+      areas,
+      lastUpdated,
+      syncStatus,
+      themeMode,
+      mapMode,
+      isDark,
+      selectedTrendAreaId,
+      setSelectedTrendAreaId,
+      selectedMapAreaId,
+      setSelectedMapAreaId,
+      defaultVehicle,
+      setDefaultVehicle,
+      setThemeMode,
+      setMapMode,
+      login,
+      logout,
+      refreshAreas,
+    }),
+    [
+      user,
+      areas,
+      lastUpdated,
+      syncStatus,
+      themeMode,
+      mapMode,
+      isDark,
+      selectedTrendAreaId,
+      selectedMapAreaId,
+      defaultVehicle,
+      setDefaultVehicle,
+      setThemeMode,
+      setMapMode,
+      login,
+      logout,
+      refreshAreas,
+    ],
+  )
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext)
+  if (!ctx) throw new Error('useApp must be used inside AppProvider')
+  return ctx
+}
