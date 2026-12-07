@@ -155,13 +155,13 @@ export function LoginView({
           <div className="flex h-14 w-14 items-center justify-center rounded-[18px] bg-[var(--color-surface)] text-[26px] font-black tracking-[-0.03em] text-[var(--color-accent)] shadow-[var(--shadow-dock)]">
             P
           </div>
-          <p className="mt-4 text-[11px] font-bold tracking-[0.14em] text-[var(--color-accent-ink)]/90 uppercase">
+          <p className="mt-4 text-[11px] font-bold tracking-[0.14em] text-[var(--color-accent-ink)] uppercase">
             E-PARKIR · FT UNMUL
           </p>
           <h1 className="mt-1 text-[1.85rem] font-extrabold leading-tight tracking-[-0.03em] text-[var(--color-accent-ink)]">
             Masuk
           </h1>
-          <p className="mt-1 text-xs font-medium text-[var(--color-accent-ink)]/90">
+          <p className="mt-1 text-xs font-medium text-[var(--color-accent-ink)]">
             Pakai NIM dan kata sandi AIS Unmul
           </p>
         </div>
@@ -229,7 +229,7 @@ export function LoginView({
                 <button
                   type="button"
                   onClick={onOpenAdminSupport}
-                  className="cursor-pointer text-[11px] font-semibold text-[var(--color-accent)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-80"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center text-[11px] font-semibold text-[var(--color-accent)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-80"
                 >
                   Lupa kata sandi?
                 </button>
@@ -253,7 +253,7 @@ export function LoginView({
                   disabled={submitting}
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? 'Sembunyikan sandi' : 'Lihat sandi'}
-                  className="absolute top-1/2 right-1.5 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--color-ink-2)] hover:text-[var(--color-ink)] disabled:opacity-50"
+                  className="absolute top-1/2 right-0.5 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--color-ink-2)] hover:text-[var(--color-ink)] disabled:opacity-50"
                 >
                   <HugeiconsIcon
                     icon={showPassword ? ViewOffSlashIcon : ViewIcon}
@@ -293,7 +293,7 @@ export function LoginView({
         <button
           type="button"
           onClick={onOpenAdminSupport}
-          className="mt-5 inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[var(--color-ink-2)] transition-colors duration-200 ease-[var(--ease-out)] hover:text-[var(--color-ink)]"
+          className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[var(--color-ink-2)] transition-colors duration-200 ease-[var(--ease-out)] hover:text-[var(--color-ink)]"
         >
           <HugeiconsIcon icon={HelpCircleIcon} size={15} strokeWidth={2} />
           <span>

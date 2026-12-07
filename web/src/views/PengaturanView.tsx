@@ -52,7 +52,7 @@ export function PengaturanView({
   } = useApp()
 
   /* shortcut: Switch color prop forbids CSS vars; matches --color-accent in light/dark */
-  const accentHex = isDark ? '#FF8A54' : '#F46224'
+  const accentHex = isDark ? '#FF8A54' : '#D64A09'
 
   return (
     <div className="mx-auto max-w-[580px] px-5 pt-8 pb-36 sm:px-8 sm:pt-12">

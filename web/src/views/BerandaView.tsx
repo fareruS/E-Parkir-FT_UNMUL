@@ -171,7 +171,7 @@ export const BerandaView = memo(function BerandaView({
                 </span>
               </div>
 
-              <p className="mt-3.5 text-xs font-medium text-[var(--color-accent-ink)]/85">
+              <p className="mt-3.5 text-xs font-medium text-[var(--color-accent-ink)]">
                 {recommendationSubtitle}
               </p>
               <h2 className="mt-0.5 text-xl font-extrabold tracking-[-0.02em] text-[var(--color-accent-ink)] sm:text-2xl">
@@ -183,7 +183,7 @@ export const BerandaView = memo(function BerandaView({
                   <span className="tnum text-[3rem] font-extrabold leading-none tracking-[-0.04em] text-[var(--color-accent-ink)] sm:text-[3.5rem]">
                     {recommendedArea.availableSlots}
                   </span>
-                  <span className="tnum text-sm font-medium text-[var(--color-accent-ink)]/85">
+                  <span className="tnum text-sm font-medium text-[var(--color-accent-ink)]">
                     tempat kosong dari {recommendedArea.totalSlots}
                   </span>
                 </div>
@@ -204,14 +204,14 @@ export const BerandaView = memo(function BerandaView({
                 <button
                   type="button"
                   onClick={() => onSelectArea(recommendedArea.id)}
-                  className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center rounded-full border border-[var(--color-accent-ink)]/30 bg-[var(--color-accent-ink)]/14 px-4 text-xs font-semibold text-[var(--color-accent-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-accent-ink)]/22"
+                  className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-full border border-[var(--color-accent-ink)]/30 bg-[var(--color-accent-ink)]/14 px-4 text-xs font-semibold text-[var(--color-accent-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-accent-ink)]/22"
                 >
                   Detail Slot
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenMap(recommendedArea.id)}
-                  className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--color-accent-ink)] px-4 text-xs font-bold text-[var(--color-hero-orange)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
+                  className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--color-accent-ink)] px-4 text-xs font-bold text-[var(--color-hero-orange)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
                 >
                   <span>Lihat peta</span>
                   <HugeiconsIcon
@@ -236,7 +236,7 @@ export const BerandaView = memo(function BerandaView({
               <button
                 type="button"
                 onClick={() => onOpenMap(filteredAreas[0]?.id ?? 'gedung-c-motor')}
-                className="mt-5 inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-full bg-[var(--color-accent)] px-5 text-xs font-bold text-[var(--color-accent-ink)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
+                className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[var(--color-hero-orange)] px-5 text-xs font-bold text-[var(--color-accent-ink)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
               >
                 Buka Peta Kampus
               </button>

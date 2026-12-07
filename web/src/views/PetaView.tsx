@@ -82,7 +82,7 @@ function MapModeSwitch({
             <SegmentedControlItem
               key={mode}
               value={mode}
-              className={`relative flex cursor-pointer items-center justify-center rounded-full text-xs font-bold uppercase whitespace-nowrap outline-none ${
+              className={`relative flex cursor-pointer items-center justify-center rounded-full text-xs font-bold uppercase whitespace-nowrap ${
                 compact ? 'min-h-[32px] min-w-[42px] px-2.5' : 'min-h-[38px] min-w-[48px] px-3'
               } ${
                 active
@@ -535,7 +535,7 @@ export function PetaView({
                 <button
                   type="button"
                   onClick={() => handleNavigateTrend(area.id)}
-                  className="inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-paper)] px-4 text-xs font-semibold text-[var(--color-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)]"
+                  className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-paper)] px-4 text-xs font-semibold text-[var(--color-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)]"
                 >
                   <HugeiconsIcon icon={ChartBarLineIcon} size={15} />
                   <span>Jam Sibuk</span>
@@ -543,7 +543,7 @@ export function PetaView({
                 <button
                   type="button"
                   onClick={() => handleNavigateDetail(area.id)}
-                  className="inline-flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--color-accent)] px-4 text-xs font-bold text-[var(--color-accent-ink)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
+                  className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--color-hero-orange)] px-4 text-xs font-bold text-[var(--color-accent-ink)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
                 >
                   <span>Lihat Slot</span>
                   <HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={2.2} />
@@ -696,7 +696,7 @@ export function PetaView({
             <div
               onKeyDown={handleCarouselKeyDown}
               tabIndex={0}
-              className="absolute inset-x-3.5 bottom-4 z-30 mx-auto max-w-[440px] outline-none"
+              className="absolute inset-x-3.5 bottom-4 z-30 mx-auto max-w-[440px]"
             >
               <div className="mb-2 flex items-center justify-center">
                 <button
@@ -729,7 +729,7 @@ export function PetaView({
           aria-label="Zona terpilih"
           tabIndex={0}
           onKeyDown={handleCarouselKeyDown}
-          className="mt-6 outline-none"
+          className="mt-6"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-[var(--color-ink-2)]">

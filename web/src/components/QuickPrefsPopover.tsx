@@ -30,7 +30,7 @@ export function QuickPrefsPopover() {
   } = useApp()
 
   /* shortcut: Switch color prop forbids CSS vars; matches --color-accent in light/dark */
-  const accentHex = isDark ? '#FF8A54' : '#F46224'
+  const accentHex = isDark ? '#FF8A54' : '#D64A09'
 
   return (
     <GlassPopover from="top">

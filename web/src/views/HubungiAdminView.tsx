@@ -160,13 +160,13 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
                   <GlassButton
                     key={t}
                     type="button"
-                    size="sm"
+                    size="md"
                     material={active ? 'tinted' : 'clear'}
                     aria-pressed={active}
                     onClick={() => setTopic(t)}
                     className={`text-xs ${
                       active
-                        ? 'bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
+                        ? 'bg-[var(--color-hero-orange)] text-[var(--color-accent-ink)]'
                         : 'text-[var(--color-ink-2)]'
                     }`}
                   >
@@ -230,7 +230,7 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
               pendingLabel="Mengirim"
               successLabel="Terkirim"
               onAction={handleSubmitAction}
-              className="bg-[var(--color-accent)] font-bold text-[var(--color-accent-ink)]"
+              className="bg-[var(--color-hero-orange)] font-bold text-[var(--color-accent-ink)]"
             >
               Kirim Laporan
             </GlassActionButton>

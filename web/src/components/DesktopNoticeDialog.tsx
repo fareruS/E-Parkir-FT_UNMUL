@@ -20,17 +20,17 @@ const NOTICE_OPTICS: GlassOptics = {
   rim: 1.4,
   fresnel: 1.3,
   saturation: 1.65,
-  borderColor: 'rgb(255 255 255)',
+  borderColor: 'oklch(99% 0.002 255)',
   borderAlpha: 0.72,
   borderWidth: 1,
-  outlineColor: 'rgb(0 0 0)',
+  outlineColor: 'oklch(15% 0.012 260)',
   outlineAlpha: 0.08,
   outlineWidth: 0.75,
   dark: {
-    tintColor: 'rgb(0 0 0)',
-    borderColor: 'rgb(255 255 255)',
+    tintColor: 'oklch(15% 0.012 260)',
+    borderColor: 'oklch(99% 0.002 255)',
     borderAlpha: 0.42,
-    outlineColor: 'rgb(255 255 255)',
+    outlineColor: 'oklch(99% 0.002 255)',
     outlineAlpha: 0.08,
   },
 }
@@ -104,6 +104,18 @@ export function DesktopNoticeDialog() {
     }
   }
 
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        handleOpenChange(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open, dontShowAgain])
+
   return (
     <GlassDialog open={open} onOpenChange={handleOpenChange}>
       <GlassDialogContent
@@ -135,7 +147,7 @@ export function DesktopNoticeDialog() {
         <GlassDialogFooter>
           <GlassDialogClose
             variant="solid"
-            className="bg-[var(--color-accent)]! text-[var(--color-accent-ink)]!"
+            className="bg-[var(--color-hero-orange)]! text-[var(--color-accent-ink)]!"
           >
             Tetap Lanjutkan
           </GlassDialogClose>

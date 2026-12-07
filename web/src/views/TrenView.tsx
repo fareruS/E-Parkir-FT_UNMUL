@@ -133,7 +133,7 @@ export function TrenView() {
                 key={d.code}
                 value={d.code}
                 aria-label={d.fullName}
-                className={`relative flex min-h-[38px] cursor-pointer items-center justify-center rounded-full text-[11px] font-bold whitespace-nowrap select-none outline-none ${
+                className={`relative flex min-h-[44px] cursor-pointer items-center justify-center rounded-full text-[11px] font-bold whitespace-nowrap select-none ${
                   active
                     ? 'text-[var(--color-accent)]'
                     : 'text-[var(--color-ink-2)] hover:text-[var(--color-ink)]'

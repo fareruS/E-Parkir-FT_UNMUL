@@ -55,7 +55,7 @@ export const BottomNav = memo(function BottomNav({
               <SegmentedControlItem
                 key={tab.id}
                 value={tab.id}
-                className={`relative flex min-h-[48px] cursor-pointer flex-col items-center justify-center rounded-full px-1 py-1.5 select-none outline-none transition-colors duration-200 [[data-glass-moving]_&]:transition-none ${
+                className={`relative flex min-h-[48px] cursor-pointer flex-col items-center justify-center rounded-full px-1 py-1.5 select-none transition-colors duration-200 [[data-glass-moving]_&]:transition-none ${
                   selected
                     ? 'text-[var(--color-accent)] [[data-glass-traveling]_&]:text-[var(--color-ink-2)]'
                     : 'text-[var(--color-ink-2)] hover:text-[var(--color-ink)]'

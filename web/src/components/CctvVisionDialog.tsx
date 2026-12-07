@@ -137,7 +137,7 @@ export function CctvVisionPopover({
         </div>
 
         {/* 16:9 Live CCTV Frame + Real ParkEye YOLO Bounding Boxes */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-[18px] border border-[var(--color-rule)] bg-neutral-900">
+        <div className="relative aspect-video w-full overflow-hidden rounded-[18px] border border-[var(--color-rule)] bg-[var(--color-cinema-bg)]">
           {result?.image_b64 ? (
             <div
               className={`relative h-full w-full transition-opacity duration-200 ease-[var(--ease-out)] ${
@@ -197,7 +197,7 @@ export function CctvVisionPopover({
                             setFocusedIdx((prev) => (prev === idx ? null : idx))
                           }
                         }}
-                        className="cursor-pointer outline-none"
+                        className="cursor-pointer"
                       >
                         <rect
                           x={x1}
@@ -221,7 +221,7 @@ export function CctvVisionPopover({
                         <text
                           x={pillX + 6 * svgScale}
                           y={pillY + 14 * svgScale}
-                          fill="oklch(98% 0.004 90)"
+                          fill="var(--color-accent-ink)"
                           fontSize={10.5 * svgScale}
                           fontWeight="700"
                           fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -235,7 +235,7 @@ export function CctvVisionPopover({
               )}
 
               {focusedDet && (
-                <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-neutral-950/80 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
+                <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-[var(--color-cinema-bg)]/85 px-2.5 py-1 text-[10px] font-semibold text-[var(--color-cinema-ink)]">
                   <span className="tnum">
                     {focusedDet.class === 'motor' ? 'Motor' : 'Mobil'} ·{' '}
                     {Math.round(focusedDet.confidence * 100)}%
@@ -243,7 +243,7 @@ export function CctvVisionPopover({
                 </div>
               )}
 
-              <div className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-neutral-950/80 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
+              <div className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-[var(--color-cinema-bg)]/85 px-2.5 py-1 text-[10px] font-semibold text-[var(--color-cinema-ink)]">
                 <span className="tnum">
                   {cameraId} · {counts.motor} motor · {counts.mobil} mobil ·{' '}
                   {info?.inference_ms ?? 0} ms
@@ -251,16 +251,16 @@ export function CctvVisionPopover({
               </div>
             </div>
           ) : error && !scanning ? (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-5 text-center text-neutral-200">
-              <p className="text-xs font-semibold text-neutral-100">
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-5 text-center text-[var(--color-cinema-ink)]">
+              <p className="text-xs font-semibold text-[var(--color-cinema-ink)]">
                 Kamera {cameraId} gagal dimuat
               </p>
-              <p className="max-w-[280px] text-[11px] text-neutral-400">
+              <p className="max-w-[280px] text-[11px] text-[var(--color-cinema-ink)]/75">
                 {error}
               </p>
             </div>
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-neutral-200">
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[var(--color-cinema-ink)]">
               <HugeiconsIcon
                 icon={RefreshIcon}
                 size={22}
@@ -273,7 +273,7 @@ export function CctvVisionPopover({
           )}
 
           {result?.image_b64 && scanning && (
-            <div className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full bg-neutral-950/80 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
+            <div className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-cinema-bg)]/85 px-2.5 py-1 text-[10px] font-semibold text-[var(--color-cinema-ink)]">
               <HugeiconsIcon icon={RefreshIcon} size={11} className="animate-spin" />
               <span>Memindai ulang...</span>
             </div>
