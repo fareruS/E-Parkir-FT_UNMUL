@@ -49,8 +49,8 @@ import {
   type ReactNode,
 } from 'react'
 
-import type { GlassTempo } from './engine'
-import { GLASS_REVEAL, GlassLayer, GlassReveal, GlassSwap, followGlass, type GlassMaterial } from './glass-layer'
+import { clamp, getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engine'
+import { GlassLayer, GlassReveal, GlassSwap, type GlassMaterial } from './glass-layer'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 
 export type GlassButtonGroupSize = 'sm' | 'md' | 'lg'
@@ -139,6 +139,8 @@ const pads: Record<GlassButtonGroupSize, number> = { sm: 12, md: 14, lg: 18 }
 const gaps: Record<GlassButtonGroupSize, number> = { sm: 6, md: 8, lg: 8 }
 /** How long a word a finger brought stays after the finger has lifted (ms). */
 const TOUCH_HOLD = 1200
+/** Organic liquid-glass spring for horizontal `reveal` expansion (synced to engine frames). */
+const REVEAL_SPRING = { omega: 18, zeta: 0.73 }
 
 // The glass sizes its shadow by its height. A stack is several items tall: bring the shadow
 // back to about one item's.
@@ -223,13 +225,62 @@ export function GlassButtonGroupItem({ children, asChild = false, reveal, classN
   // The body grows with it and the bodies beside it are pushed along, so their glass follows.
   const [open, setOpen] = useState(false)
   const closing = useRef(0)
-  useEffect(() => () => clearTimeout(closing.current), [])
+  const springRef = useRef<Spring>({ x: 0, v: 0 })
+  const targetRef = useRef(0)
+  const stopRef = useRef<(() => void) | null>(null)
+  useEffect(() => () => {
+    clearTimeout(closing.current)
+    stopRef.current?.()
+    stopRef.current = null
+  }, [])
   const opening = reveal !== undefined && !asChild
-  const turn = (el: Element, next: boolean, after = 0) => {
+  const notifyHosts = (el: Element) => {
+    const root = el.closest('[role="toolbar"]') ?? el.closest('[data-glass-host]') ?? el
+    const hosts = root.querySelectorAll('[data-glass-host]')
+    for (const h of root.matches('[data-glass-host]') ? [root, ...hosts] : hosts) {
+      h.dispatchEvent(new Event('glass-measure'))
+    }
+  }
+  const driveReveal = (el: HTMLElement, next: boolean) => {
+    targetRef.current = next ? 1 : 0
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const engine = getGlassEngine()
+    if (reduced || !engine) {
+      stopRef.current?.()
+      stopRef.current = null
+      springRef.current.x = targetRef.current
+      springRef.current.v = 0
+      el.style.setProperty('--glass-reveal-p', String(targetRef.current))
+      el.style.setProperty('--glass-reveal-alpha', String(targetRef.current))
+      notifyHosts(el)
+      return
+    }
+    if (stopRef.current) return
+    stopRef.current = engine.drive((dt) => {
+      if (!el.isConnected) {
+        stopRef.current = null
+        return false
+      }
+      const moving = stepSpring(springRef.current, targetRef.current, REVEAL_SPRING, dt)
+      const p = moving ? Math.max(0, springRef.current.x) : targetRef.current
+      const a = moving ? clamp((p - 0.08) / 0.65, 0, 1) : targetRef.current
+      el.style.setProperty('--glass-reveal-p', p.toFixed(4))
+      el.style.setProperty('--glass-reveal-alpha', a.toFixed(4))
+      notifyHosts(el)
+      if (!moving) {
+        springRef.current.x = targetRef.current
+        springRef.current.v = 0
+        stopRef.current = null
+      }
+      return moving
+    })
+  }
+  const turn = (el: HTMLElement, next: boolean, after = 0) => {
     clearTimeout(closing.current)
     const go = () => {
+      if (!el.isConnected) return
       setOpen(next)
-      followGlass(el.closest('[role="toolbar"]') ?? el.closest('[data-glass-host]') ?? el)
+      driveReveal(el, next)
     }
     if (after) closing.current = window.setTimeout(go, after)
     else go()
@@ -239,7 +290,11 @@ export function GlassButtonGroupItem({ children, asChild = false, reveal, classN
     ? {
         'aria-label': reveal,
         ...plain,
-        style: { '--glass-gap': `${gaps[size]}px`, ...style, paddingInline: `calc(${pads[size]}px * max(var(--glass-open, 0), ${open ? 1 : 0}))` },
+        style: {
+          '--glass-gap': `${gaps[size]}px`,
+          ...style,
+          paddingInline: `calc(${pads[size]}px * max(var(--glass-open, 0), var(--glass-reveal-p, 0)))`,
+        },
         onPointerEnter: (event: PointerEvent<HTMLButtonElement>) => (onPointerEnter?.(event), turn(event.currentTarget, true)),
         // (A finger leaves as it lifts: the word stays a moment, long enough to be read.)
         onPointerLeave: (event: PointerEvent<HTMLButtonElement>) => (onPointerLeave?.(event), turn(event.currentTarget, false, event.pointerType === 'touch' ? TOUCH_HOLD : 0)),
@@ -247,9 +302,9 @@ export function GlassButtonGroupItem({ children, asChild = false, reveal, classN
         onBlur: (event: FocusEvent<HTMLButtonElement>) => (onBlur?.(event), turn(event.currentTarget, false)),
       }
     : rest
-  const shape = opening ? `transition-[padding] ${GLASS_REVEAL}` : ''
+  const shape = ''
   const face = opening ? (
-    <GlassReveal word={reveal} shown={open} keep>
+    <GlassReveal word={reveal} shown={open} keep driven>
       {children}
     </GlassReveal>
   ) : (

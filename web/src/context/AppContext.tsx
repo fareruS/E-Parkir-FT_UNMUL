@@ -132,9 +132,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [isDark])
 
   const refreshAreas = useCallback(async () => {
-    setSyncStatus((prev) => (prev === 'idle' ? 'loading' : prev))
+    const startedAt = Date.now()
+    setSyncStatus('loading')
     try {
       const res = await eparkirApi.fetchAreas()
+      const elapsed = Date.now() - startedAt
+      if (elapsed < 300) await new Promise((r) => setTimeout(r, 300 - elapsed))
       if (res.data.length > 0) {
         setAreas(res.data)
         setLastUpdated(res.lastUpdated)
@@ -145,6 +148,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         } catch {}
       }
     } catch {
+      const elapsed = Date.now() - startedAt
+      if (elapsed < 300) await new Promise((r) => setTimeout(r, 300 - elapsed))
       setSyncStatus('cached')
     }
   }, [])

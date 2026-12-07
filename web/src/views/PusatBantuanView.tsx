@@ -7,6 +7,7 @@ import {
   GlassAccordionItem,
   GlassAccordionTrigger,
 } from '@/components/liquid-glass/glass-accordion'
+import { SupportContactCard } from '@/views/HubungiAdminView'
 
 const FAQ_ITEMS = [
   {
@@ -75,6 +76,8 @@ export function PusatBantuanView({
         </GlassAccordion>
       </section>
 
+      <SupportContactCard className="mt-7" />
+
       <GlassButton
         type="button"
         material="tinted"
@@ -82,7 +85,7 @@ export function PusatBantuanView({
         icon={<HugeiconsIcon icon={CustomerSupportIcon} size={18} />}
         iconPosition="start"
         onClick={onOpenAdminSupport}
-        className="mt-7 w-full bg-[var(--color-accent)] font-bold text-[var(--color-accent-ink)]"
+        className="mt-6 w-full bg-[var(--color-accent)] font-bold text-[var(--color-accent-ink)]"
       >
         Hubungi Administrator
       </GlassButton>

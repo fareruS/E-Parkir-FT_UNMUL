@@ -1,10 +1,60 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft01Icon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
+import {
+  ArrowLeft01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Location01Icon,
+  Mail01Icon,
+} from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { GlassActionButton, GlassButton } from '@/components/liquid-glass'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import { useApp } from '@/context/AppContext'
 import { eparkirApi } from '@/services/api'
+
+export function SupportContactCard({ className = '' }: { className?: string }) {
+  return (
+    <section
+      aria-label="Informasi pengelola parkir"
+      className={`rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] ${className}`}
+    >
+      <h2 className="text-sm font-bold text-[var(--color-ink)]">
+        Pengelola Parkir FT Unmul
+      </h2>
+      <ul className="mt-3 space-y-2 text-xs text-[var(--color-ink-2)]">
+        <li className="flex items-center gap-2.5">
+          <HugeiconsIcon
+            icon={Clock01Icon}
+            size={15}
+            className="shrink-0 text-[var(--color-accent)]"
+          />
+          <span className="tnum">Senin–Jumat · 08.00–16.00 WITA</span>
+        </li>
+        <li className="flex items-center gap-2.5">
+          <HugeiconsIcon
+            icon={Mail01Icon}
+            size={15}
+            className="shrink-0 text-[var(--color-accent)]"
+          />
+          <a
+            href="mailto:parkir.ft@unmul.ac.id"
+            className="font-semibold text-[var(--color-ink)] hover:text-[var(--color-accent)]"
+          >
+            parkir.ft@unmul.ac.id
+          </a>
+        </li>
+        <li className="flex items-center gap-2.5">
+          <HugeiconsIcon
+            icon={Location01Icon}
+            size={15}
+            className="shrink-0 text-[var(--color-accent)]"
+          />
+          <span>Gedung Dekanat FT Lt. 1, Samarinda</span>
+        </li>
+      </ul>
+    </section>
+  )
+}
 
 const TOPICS = [
   'Data slot tidak sesuai',
@@ -70,8 +120,10 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
         </div>
       </header>
 
+      <SupportContactCard className="mt-7" />
+
       {submittedAt ? (
-        <div className="mt-8 rounded-[24px] border border-[var(--color-ok)]/35 bg-[var(--color-ok-bg)] p-6">
+        <div className="mt-6 rounded-[24px] border border-[var(--color-ok)]/35 bg-[var(--color-ok-bg)] p-6">
           <div className="flex items-center gap-2 text-[var(--color-ok)]">
             <HugeiconsIcon icon={CheckmarkCircle02Icon} size={20} />
             <h2 className="text-base font-bold">Laporan Diterima</h2>
@@ -95,7 +147,7 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
       ) : (
         <form
           onSubmit={handleFormSubmit}
-          className="mt-8 flex flex-col gap-5 rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6"
+          className="mt-6 flex flex-col gap-5 rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6"
         >
           <div>
             <p className="text-xs font-semibold text-[var(--color-ink)]">

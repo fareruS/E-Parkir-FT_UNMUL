@@ -9,6 +9,7 @@ import {
   GlassDropdownMenuTrigger,
 } from '@/components/liquid-glass/glass-dropdown-menu'
 import { GlassLens } from '@/components/liquid-glass/glass-lens'
+import { TrenChartSkeleton } from '@/components/Skeleton'
 import { useApp } from '@/context/AppContext'
 import {
   AREA_TRENDS,
@@ -28,12 +29,16 @@ export function TrenView() {
   const witaNow = useMemo(() => getCurrentWitaTimeContext(), [])
   const [selectedDay, setSelectedDay] = useState<DayCode>(witaNow.dayCode)
   const [liveTrend, setLiveTrend] = useState<AreaTrendProfile | null>(null)
+  const [loadingTrend, setLoadingTrend] = useState(true)
 
   const selectedArea =
     areas.find((a) => a.id === selectedTrendAreaId) ?? areas[0]
 
   useEffect(() => {
     let active = true
+    let timer = 0
+    const startedAt = Date.now()
+    setLoadingTrend(true)
     eparkirApi
       .fetchTrends(selectedArea.id)
       .then((res) => {
@@ -42,8 +47,15 @@ export function TrenView() {
       .catch(() => {
         if (active) setLiveTrend(null)
       })
+      .finally(() => {
+        const wait = Math.max(0, 240 - (Date.now() - startedAt))
+        timer = window.setTimeout(() => {
+          if (active) setLoadingTrend(false)
+        }, wait)
+      })
     return () => {
       active = false
+      clearTimeout(timer)
     }
   }, [selectedArea.id])
 
@@ -140,6 +152,10 @@ export function TrenView() {
         </SegmentedControl>
       </div>
 
+      {loadingTrend ? (
+        <TrenChartSkeleton />
+      ) : (
+        <>
       {/* Stat-Led Summary Strip */}
       <section className="mt-7 grid grid-cols-2 gap-4">
         <div className="rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5">
@@ -192,7 +208,10 @@ export function TrenView() {
           </div>
         </div>
 
-        <div className="mt-6 grid h-[210px] grid-cols-8 items-end gap-2.5 border-b border-[var(--color-rule-soft)] pb-2.5 sm:gap-4">
+        <div
+          key={`${selectedArea.id}-${selectedDay}`}
+          className="mt-6 grid h-[210px] grid-cols-8 items-end gap-2.5 border-b border-[var(--color-rule-soft)] pb-2.5 sm:gap-4"
+        >
           {daySeries.map((pt, idx) => {
             const isNow =
               selectedDay === witaNow.dayCode && idx === witaNow.hourIndex
@@ -208,15 +227,21 @@ export function TrenView() {
                 key={pt.hour}
                 className="flex h-full flex-col items-center justify-end gap-1.5"
               >
-                <span className="tnum text-[10px] font-semibold text-[var(--color-ink-2)]">
+                <span
+                  className="tnum chart-label-enter text-[10px] font-semibold text-[var(--color-ink-2)]"
+                  style={{ animationDelay: `${idx * 45 + 70}ms` }}
+                >
                   {pt.pct}%
                 </span>
                 <div className="flex h-[150px] w-full items-end justify-center rounded-t-[10px] bg-[var(--color-paper-2)]/70 p-0.5">
                   <div
-                    className={`w-full rounded-[6px] transition-[height] duration-300 ease-[var(--ease-out)] ${barColor} ${
+                    className={`chart-bar-enter w-full rounded-[6px] ${barColor} ${
                       isNow ? 'ring-2 ring-[var(--color-accent)] ring-offset-1 ring-offset-[var(--color-surface)]' : ''
                     }`}
-                    style={{ height: `${Math.max(8, pt.pct)}%` }}
+                    style={{
+                      height: `${Math.max(8, pt.pct)}%`,
+                      animationDelay: `${idx * 45}ms`,
+                    }}
                     title={`${pt.hour} WITA — ${pt.pct}% (${pt.level})`}
                   />
                 </div>
@@ -259,6 +284,8 @@ export function TrenView() {
           </p>
         </div>
       </aside>
+        </>
+      )}
     </div>
   )
 }

@@ -8,6 +8,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { QuickPrefsPopover } from '@/components/QuickPrefsPopover'
+import { BerandaSkeleton } from '@/components/Skeleton'
 import { StatusBadge } from '@/components/StatusBadge'
 import {
   GlassButtonGroup,
@@ -134,7 +135,11 @@ export const BerandaView = memo(function BerandaView({
         />
       </div>
 
-      {/* Rekomendasi Parkir Hero Card */}
+      {syncStatus === 'loading' ? (
+        <BerandaSkeleton />
+      ) : (
+        <>
+          {/* Rekomendasi Parkir Hero Card */}
       <section aria-label="Rekomendasi parkir terbaik" className="mt-5">
         <article className="rounded-[26px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
           {recommendedArea ? (
@@ -321,6 +326,8 @@ export const BerandaView = memo(function BerandaView({
           })}
         </div>
       </section>
+        </>
+      )}
     </div>
   )
 })

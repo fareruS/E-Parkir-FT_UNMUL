@@ -401,7 +401,7 @@ export const GLASS_REVEAL = 'duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] 
  * context): a GlassSwap builds what it holds anew when that is given something else, and a face
  * built anew has nothing to change from.
  */
-export function GlassReveal({ word, shown, keep = false, children }: { word: ReactNode; shown: boolean; keep?: boolean; children?: ReactNode }) {
+export function GlassReveal({ word, shown, keep = false, driven = false, children }: { word: ReactNode; shown: boolean; keep?: boolean; driven?: boolean; children?: ReactNode }) {
   const text = useRef<HTMLSpanElement>(null)
   const mark = useRef<HTMLSpanElement>(null)
   const [wide, setWide] = useState<{ word: number; icon: number }>()
@@ -422,22 +422,27 @@ export function GlassReveal({ word, shown, keep = false, children }: { word: Rea
     return () => watch.disconnect()
   }, [keep])
   if (keep) {
-    // How open it is: 1 when shown, or when the page says so (`--glass-open`).
-    const open = `max(var(--glass-open, 0), ${shown ? 1 : 0})`
+    // How open it is: 1 when shown, driven by the glass engine (`--glass-reveal-p`), or forced open (`--glass-open`).
+    const open = driven
+      ? 'max(var(--glass-open, 0), var(--glass-reveal-p, 0))'
+      : `max(var(--glass-open, 0), ${shown ? 1 : 0})`
+    const alpha = driven
+      ? 'max(var(--glass-open, 0), var(--glass-reveal-alpha, 0))'
+      : open
     return (
       <span className="inline-flex items-center">
         {children}
         {/* (Until the word is measured it is as wide as it is, or not there: right from the first paint.) */}
         <span
           aria-hidden={!shown}
-          className={`block overflow-hidden transition-[width,opacity] ${GLASS_REVEAL}`}
-          style={wide ? { width: `calc(${wide.word}px * ${open})`, opacity: open } : { maxWidth: `calc(999px * ${open})`, opacity: open }}
+          className={driven ? 'block overflow-hidden' : `block overflow-hidden transition-[width,opacity] ${GLASS_REVEAL}`}
+          style={wide ? { width: `calc(${wide.word}px * ${open})`, opacity: alpha } : { maxWidth: `calc(999px * ${open})`, opacity: alpha }}
         >
           {/* (The space between the icon and the word is the word's own, so it opens with it: `--glass-gap`, else half an em.) */}
           <span
             ref={text}
-            className={`block w-max ps-[var(--glass-gap,0.5em)] whitespace-nowrap transition-transform ${GLASS_REVEAL}`}
-            style={{ transform: `translateX(calc(-4px * (1 - ${open})))` }}
+            className={driven ? 'block w-max ps-[var(--glass-gap,0.5em)] whitespace-nowrap' : `block w-max ps-[var(--glass-gap,0.5em)] whitespace-nowrap transition-transform ${GLASS_REVEAL}`}
+            style={{ transform: `translateX(calc(-5px * (1 - ${alpha})))` }}
           >
             {word}
           </span>

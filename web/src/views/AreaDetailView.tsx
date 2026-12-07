@@ -7,6 +7,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { LotMapView } from '@/components/LotMapView'
+import { AreaDetailSkeleton } from '@/components/Skeleton'
 import { SlotGridView } from '@/components/SlotGridView'
 import { StatusBadge } from '@/components/StatusBadge'
 import {
@@ -32,10 +33,14 @@ export function AreaDetailView({
   const baseArea = areas.find((a) => a.id === areaId) ?? areas[0]
   const [detailArea, setDetailArea] = useState<ParkingArea | null>(null)
   const [selectedSlot, setSelectedSlot] = useState<BlockSlot | null>(null)
+  const [loadingDetail, setLoadingDetail] = useState(true)
 
   useEffect(() => {
     let active = true
+    let timer = 0
+    const startedAt = Date.now()
     setSelectedSlot(null)
+    setLoadingDetail(true)
     eparkirApi
       .fetchAreaDetail(baseArea.id)
       .then((res) => {
@@ -44,8 +49,15 @@ export function AreaDetailView({
       .catch(() => {
         if (active) setDetailArea(null)
       })
+      .finally(() => {
+        const wait = Math.max(0, 220 - (Date.now() - startedAt))
+        timer = window.setTimeout(() => {
+          if (active) setLoadingDetail(false)
+        }, wait)
+      })
     return () => {
       active = false
+      clearTimeout(timer)
     }
   }, [baseArea.id])
 
@@ -145,26 +157,32 @@ export function AreaDetailView({
         </div>
       )}
 
-      {/* Spatial Lot Layout if mapped */}
-      {layout && (
-        <div className="mt-6">
-          <LotMapView
-            layout={layout}
-            slots={area.slots}
-            selectedSlotCode={selectedSlot?.code}
-            onSelectSlot={setSelectedSlot}
-          />
-        </div>
-      )}
+      {loadingDetail ? (
+        <AreaDetailSkeleton />
+      ) : (
+        <>
+          {/* Spatial Lot Layout if mapped */}
+          {layout && (
+            <div className="mt-6">
+              <LotMapView
+                layout={layout}
+                slots={area.slots}
+                selectedSlotCode={selectedSlot?.code}
+                onSelectSlot={setSelectedSlot}
+              />
+            </div>
+          )}
 
-      {/* Full Row A-D Slot Grid */}
-      <div className="mt-6">
-        <SlotGridView
-          slots={area.slots}
-          selectedSlotCode={selectedSlot?.code}
-          onSelectSlot={setSelectedSlot}
-        />
-      </div>
+          {/* Full Row A-D Slot Grid */}
+          <div className="mt-6">
+            <SlotGridView
+              slots={area.slots}
+              selectedSlotCode={selectedSlot?.code}
+              onSelectSlot={setSelectedSlot}
+            />
+          </div>
+        </>
+      )}
     </div>
   )
 }

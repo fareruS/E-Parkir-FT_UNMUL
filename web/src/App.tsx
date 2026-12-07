@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useState } from 'react'
 import { BottomNav, type NavTab } from '@/components/BottomNav'
+import { RouteSkeleton } from '@/components/Skeleton'
 import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import { useApp } from '@/context/AppContext'
 import { BerandaView } from '@/views/BerandaView'
@@ -82,7 +83,7 @@ export function App() {
         <GlassToaster side="top" align="center" maxVisible={2} gather={false} />
         {publicAdminOpen ? (
           <div className="mx-auto min-h-[100dvh] w-full max-w-[580px]">
-            <Suspense fallback={null}>
+            <Suspense fallback={<RouteSkeleton />}>
               <HubungiAdminView onBack={() => setPublicAdminOpen(false)} />
             </Suspense>
           </div>
@@ -101,7 +102,7 @@ export function App() {
 
       <main className="mx-auto w-full max-w-[740px] overflow-x-clip">
         {detailAreaId ? (
-          <Suspense fallback={null}>
+          <Suspense fallback={<RouteSkeleton />}>
             <AreaDetailView
               areaId={detailAreaId}
               onBack={() => setDetailAreaId(null)}
@@ -109,18 +110,18 @@ export function App() {
             />
           </Suspense>
         ) : settingsSubPage === 'pusat-bantuan' ? (
-          <Suspense fallback={null}>
+          <Suspense fallback={<RouteSkeleton />}>
             <PusatBantuanView
               onBack={() => setSettingsSubPage(null)}
               onOpenAdminSupport={() => setSettingsSubPage('hubungi-admin')}
             />
           </Suspense>
         ) : settingsSubPage === 'hubungi-admin' ? (
-          <Suspense fallback={null}>
+          <Suspense fallback={<RouteSkeleton />}>
             <HubungiAdminView onBack={() => setSettingsSubPage(null)} />
           </Suspense>
         ) : settingsSubPage === 'tentang' ? (
-          <Suspense fallback={null}>
+          <Suspense fallback={<RouteSkeleton />}>
             <TentangView onBack={() => setSettingsSubPage(null)} />
           </Suspense>
         ) : (
@@ -141,7 +142,7 @@ export function App() {
               />
             )}
             {activeTab !== 'beranda' && (
-              <Suspense fallback={null}>
+              <Suspense fallback={<RouteSkeleton />}>
                 {activeTab === 'peta' && (
                   <PetaView
                     onSelectAreaDetail={handleOpenAreaDetail}

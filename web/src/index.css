@@ -74,11 +74,46 @@
   animation: tab-slide-from-left 240ms var(--ease-out) both;
 }
 
+@keyframes bar-grow-in {
+  from {
+    transform: scaleY(0);
+    opacity: 0.25;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes bar-label-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.chart-bar-enter {
+  transform-origin: bottom;
+  animation: bar-grow-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chart-label-enter {
+  animation: bar-label-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tab-slide-right,
   .tab-slide-left {
     animation-name: tab-fade-only;
     animation-duration: 120ms;
+  }
+  .chart-bar-enter,
+  .chart-label-enter {
+    animation: none;
   }
   *,
   *::before,
