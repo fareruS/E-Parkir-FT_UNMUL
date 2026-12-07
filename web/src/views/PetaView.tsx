@@ -4,16 +4,22 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
 import { CampusMap } from '@/components/CampusMap'
 import { StatusBadge } from '@/components/StatusBadge'
-import { GlassCard } from '@/components/liquid-glass'
+import {
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupSeparator,
+  GlassCard,
+  GlassTabs,
+} from '@/components/liquid-glass'
 import { GlassLens } from '@/components/liquid-glass/glass-lens'
 import { useApp } from '@/context/AppContext'
 import type { MapMode, VehicleFilter } from '@/types/parking'
 
-const VEHICLE_FILTERS: readonly { id: VehicleFilter; label: string }[] = [
-  { id: 'all', label: 'Semua' },
-  { id: 'motor', label: 'Motor' },
-  { id: 'mobil', label: 'Mobil' },
-]
+const VEHICLE_FILTERS = [
+  { value: 'all' as VehicleFilter, label: 'Semua' },
+  { value: 'motor' as VehicleFilter, label: 'Motor' },
+  { value: 'mobil' as VehicleFilter, label: 'Mobil' },
+] as const
 
 export function PetaView({
   onSelectAreaDetail,
@@ -91,29 +97,16 @@ export function PetaView({
         </div>
       </header>
 
-      <div
-        role="group"
-        aria-label="Filter kendaraan di peta"
-        className="mt-4 flex items-center gap-2"
-      >
-        {VEHICLE_FILTERS.map((f) => {
-          const active = vehicleFilter === f.id
-          return (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setVehicleFilter(f.id)}
-              className={`min-h-[40px] cursor-pointer rounded-full border px-3.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150 ${
-                active
-                  ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-                  : 'border-[var(--color-rule)] bg-[var(--color-surface)] text-[var(--color-ink-2)]'
-              }`}
-            >
-              {f.label}
-            </button>
-          )
-        })}
+      <div className="mt-4">
+        <GlassTabs<VehicleFilter>
+          aria-label="Filter kendaraan di peta"
+          size="md"
+          value={vehicleFilter}
+          onValueChange={setVehicleFilter}
+          options={VEHICLE_FILTERS}
+          highlightClassName="bg-[var(--color-surface)]"
+          className="border border-[var(--color-rule)] bg-[var(--color-paper-2)]"
+        />
       </div>
 
       <div className="mt-4">
@@ -164,24 +157,29 @@ export function PetaView({
           />
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => onOpenAreaTrend(selectedArea.id)}
-            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-ink)] whitespace-nowrap hover:bg-[var(--color-paper-2)]"
+        <div className="mt-4">
+          <GlassButtonGroup
+            aria-label="Aksi zona terpilih"
+            material="clear"
+            size="md"
+            className="w-full"
           >
-            <HugeiconsIcon icon={ChartBarLineIcon} size={15} />
-            <span>Jam Sibuk</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectAreaDetail(selectedArea.id)}
-            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[var(--color-accent)] px-3 text-xs font-bold text-[var(--color-accent-ink)] whitespace-nowrap hover:bg-[var(--color-accent-hover)]"
-          >
-            <span>Lihat Slot</span>
-            <HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={2.2} />
-          </button>
+            <GlassButtonGroupItem
+              onClick={() => onOpenAreaTrend(selectedArea.id)}
+              className="flex-1 gap-1.5 text-xs font-semibold text-[var(--color-ink)]"
+            >
+              <HugeiconsIcon icon={ChartBarLineIcon} size={15} />
+              <span>Jam Sibuk</span>
+            </GlassButtonGroupItem>
+            <GlassButtonGroupSeparator />
+            <GlassButtonGroupItem
+              onClick={() => onSelectAreaDetail(selectedArea.id)}
+              className="flex-1 gap-1.5 text-xs font-bold text-[var(--color-accent)]"
+            >
+              <span>Lihat Slot</span>
+              <HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={2.2} />
+            </GlassButtonGroupItem>
+          </GlassButtonGroup>
         </div>
       </GlassCard>
     </div>

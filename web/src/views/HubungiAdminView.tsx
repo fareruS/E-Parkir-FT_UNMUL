@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft01Icon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { GlassButton } from '@/components/liquid-glass'
+import { GlassActionButton, GlassButton } from '@/components/liquid-glass'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import { useApp } from '@/context/AppContext'
 import { eparkirApi } from '@/services/api'
@@ -17,19 +17,17 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
   const [nim, setNim] = useState(user?.nim ?? '')
   const [topic, setTopic] = useState<string>(TOPICS[0])
   const [message, setMessage] = useState('')
-  const [submitting, setSubmitting] = useState(false)
   const [submittedAt, setSubmittedAt] = useState<string | null>(null)
   const [error, setError] = useState('')
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
+  const handleSubmitAction = async () => {
     const cleanMsg = message.trim()
     if (cleanMsg.length < 10) {
-      setError('Tuliskan detail kendala minimal 10 karakter.')
-      return
+      const msg = 'Tuliskan detail kendala minimal 10 karakter.'
+      setError(msg)
+      throw new Error(msg)
     }
     setError('')
-    setSubmitting(true)
     try {
       const res = await eparkirApi.submitSupportReport({
         nim: nim.trim() || undefined,
@@ -39,12 +37,17 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
       setSubmittedAt(res.submittedAt)
       toast('Laporan terkirim', { description: topic })
     } catch {
-      // Offline confirmation matching standalone deployment resilience
       setSubmittedAt('Tercatat secara lokal')
       toast('Laporan dicatat', { description: 'Akan dikirim saat API tersambung' })
-    } finally {
-      setSubmitting(false)
     }
+  }
+
+  const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const actionBtn = e.currentTarget.querySelector(
+      '[data-support-submit]',
+    ) as HTMLButtonElement | null
+    actionBtn?.click()
   }
 
   return (
@@ -76,20 +79,22 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
           <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink)]">
             Topik <strong>{topic}</strong> sudah dicatat ({submittedAt}).
           </p>
-          <button
+          <GlassButton
             type="button"
+            material="clear"
+            size="md"
             onClick={() => {
               setSubmittedAt(null)
               setMessage('')
             }}
-            className="mt-4 min-h-[42px] cursor-pointer rounded-full bg-[var(--color-surface)] px-4 text-xs font-bold text-[var(--color-ink)] whitespace-nowrap"
+            className="mt-4 text-xs font-bold text-[var(--color-ink)]"
           >
             Kirim Laporan Lain
-          </button>
+          </GlassButton>
         </div>
       ) : (
         <form
-          onSubmit={handleSubmit}
+          onSubmit={handleFormSubmit}
           className="mt-6 flex flex-col gap-4 rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]"
         >
           <div>
@@ -100,19 +105,21 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
               {TOPICS.map((t) => {
                 const active = topic === t
                 return (
-                  <button
+                  <GlassButton
                     key={t}
                     type="button"
+                    size="sm"
+                    material={active ? 'tinted' : 'clear'}
                     aria-pressed={active}
                     onClick={() => setTopic(t)}
-                    className={`min-h-[38px] cursor-pointer rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-colors duration-150 ${
+                    className={`text-xs ${
                       active
-                        ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-                        : 'border-[var(--color-rule)] bg-[var(--color-paper-2)]/60 text-[var(--color-ink-2)]'
+                        ? 'bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
+                        : 'text-[var(--color-ink-2)]'
                     }`}
                   >
                     {t}
-                  </button>
+                  </GlassButton>
                 )
               })}
             </div>
@@ -162,13 +169,20 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="min-h-[48px] w-full cursor-pointer rounded-full bg-[var(--color-accent)] px-5 text-sm font-bold text-[var(--color-accent-ink)] whitespace-nowrap hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
-          >
-            {submitting ? 'Mengirim...' : 'Kirim Laporan'}
-          </button>
+          <div className="flex justify-center pt-1">
+            <GlassActionButton
+              type="button"
+              data-support-submit=""
+              material="tinted"
+              size="lg"
+              pendingLabel="Mengirim"
+              successLabel="Terkirim"
+              onAction={handleSubmitAction}
+              className="bg-[var(--color-accent)] font-bold text-[var(--color-accent-ink)]"
+            >
+              Kirim Laporan
+            </GlassActionButton>
+          </div>
         </form>
       )}
     </div>

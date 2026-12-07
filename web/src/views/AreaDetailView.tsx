@@ -9,7 +9,12 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { LotMapView } from '@/components/LotMapView'
 import { SlotGridView } from '@/components/SlotGridView'
 import { StatusBadge } from '@/components/StatusBadge'
-import { GlassButton, GlassCard } from '@/components/liquid-glass'
+import {
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupSeparator,
+  GlassCard,
+} from '@/components/liquid-glass'
 import { useApp } from '@/context/AppContext'
 import { getLotLayout } from '@/data/lotLayouts'
 import { eparkirApi } from '@/services/api'
@@ -54,16 +59,26 @@ export function AreaDetailView({
 
   return (
     <div className="px-4 pt-5 pb-16">
-      <header className="flex items-center justify-between gap-3">
-        <GlassButton
-          size="md"
-          onClick={onBack}
-          aria-label="Kembali"
-          className="h-11 gap-1.5 px-3.5 text-xs font-semibold text-[var(--color-ink)] whitespace-nowrap"
-        >
-          <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2.2} />
-          <span>Kembali</span>
-        </GlassButton>
+      <header className="flex items-center justify-between gap-2">
+        <GlassButtonGroup aria-label="Navigasi area" material="clear" size="md">
+          <GlassButtonGroupItem
+            onClick={onBack}
+            aria-label="Kembali"
+            className="gap-1.5 text-xs font-semibold text-[var(--color-ink)]"
+          >
+            <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2.2} />
+            <span>Kembali</span>
+          </GlassButtonGroupItem>
+          <GlassButtonGroupSeparator />
+          <GlassButtonGroupItem
+            reveal="Jam Sibuk"
+            aria-label="Pola Jam Sibuk"
+            onClick={() => onOpenTrend(area.id)}
+            className="text-[var(--color-accent)]"
+          >
+            <HugeiconsIcon icon={ChartBarLineIcon} size={16} strokeWidth={2} />
+          </GlassButtonGroupItem>
+        </GlassButtonGroup>
 
         <StatusBadge status={area.status} />
       </header>
@@ -86,15 +101,6 @@ export function AreaDetailView({
               / {area.totalSlots} slot kosong ({pct}%)
             </span>
           </div>
-
-          <button
-            type="button"
-            onClick={() => onOpenTrend(area.id)}
-            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)] px-3.5 text-xs font-semibold text-[var(--color-ink)] whitespace-nowrap hover:bg-[var(--color-paper-2)]"
-          >
-            <HugeiconsIcon icon={ChartBarLineIcon} size={14} />
-            <span>Pola Jam Sibuk</span>
-          </button>
         </div>
 
         <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[var(--color-ink-2)]">

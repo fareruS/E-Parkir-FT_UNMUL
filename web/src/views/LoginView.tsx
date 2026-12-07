@@ -6,7 +6,11 @@ import {
   ViewOffSlashIcon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { GlassCard } from '@/components/liquid-glass'
+import {
+  GlassActionButton,
+  GlassButton,
+  GlassCard,
+} from '@/components/liquid-glass'
 import { useApp } from '@/context/AppContext'
 import { ApiHttpError } from '@/services/api'
 
@@ -20,21 +24,22 @@ export function LoginView({
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const [demoBusy, setDemoBusy] = useState(false)
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
+  const handleLoginAction = async () => {
     const cleanNim = nim.trim()
     if (cleanNim.length < 6) {
-      setError('Masukkan NIM mahasiswa FT UNMUL yang valid (minimal 6 digit).')
-      return
+      const msg =
+        'Masukkan NIM mahasiswa FT UNMUL yang valid (minimal 6 digit).'
+      setError(msg)
+      throw new Error(msg)
     }
     if (!password) {
-      setError('Kata sandi AIS tidak boleh kosong.')
-      return
+      const msg = 'Kata sandi AIS tidak boleh kosong.'
+      setError(msg)
+      throw new Error(msg)
     }
     setError('')
-    setSubmitting(true)
     try {
       await login(cleanNim, password)
     } catch (err) {
@@ -43,20 +48,27 @@ export function LoginView({
       } else {
         setError('Gagal masuk. Periksa NIM dan kata sandi Anda.')
       }
-    } finally {
-      setSubmitting(false)
+      throw err
     }
+  }
+
+  const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const actionBtn = e.currentTarget.querySelector(
+      '[data-login-submit]',
+    ) as HTMLButtonElement | null
+    actionBtn?.click()
   }
 
   const handleDemoLogin = async () => {
     setError('')
     setNim('2509116041')
     setPassword('demo1234')
-    setSubmitting(true)
+    setDemoBusy(true)
     try {
       await login('2509116041', 'demo1234')
     } finally {
-      setSubmitting(false)
+      setDemoBusy(false)
     }
   }
 
@@ -95,7 +107,7 @@ export function LoginView({
           tint={0.86}
           className="mt-7 rounded-[24px] border border-[var(--color-rule)] p-5 shadow-[var(--shadow-card)]"
         >
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+          <form onSubmit={handleFormSubmit} noValidate className="flex flex-col gap-4">
             <div>
               <label
                 htmlFor="login-nim"
@@ -155,38 +167,51 @@ export function LoginView({
               </p>
             )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="mt-1 min-h-[48px] w-full cursor-pointer rounded-full bg-[var(--color-accent)] px-5 text-sm font-bold text-[var(--color-accent-ink)] whitespace-nowrap transition-colors duration-150 hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
-            >
-              {submitting ? 'Memeriksa sesi...' : 'Masuk dengan AIS'}
-            </button>
+            <div className="mt-1 flex justify-center">
+              <GlassActionButton
+                type="button"
+                data-login-submit=""
+                material="tinted"
+                size="lg"
+                pendingLabel="Memeriksa"
+                successLabel="Berhasil"
+                resetAfter={1200}
+                onAction={handleLoginAction}
+                className="bg-[var(--color-accent)] font-bold text-[var(--color-accent-ink)]"
+              >
+                Masuk dengan AIS
+              </GlassActionButton>
+            </div>
 
-            <button
+            <GlassButton
               type="button"
-              disabled={submitting}
-              onClick={handleDemoLogin}
-              className="min-h-[44px] w-full cursor-pointer rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)] px-4 text-xs font-semibold text-[var(--color-ink)] whitespace-nowrap transition-colors duration-150 hover:bg-[var(--color-paper-2)] disabled:opacity-60"
+              material="clear"
+              size="md"
+              disabled={demoBusy}
+              onClick={() => void handleDemoLogin()}
+              className="w-full text-xs text-[var(--color-ink)]"
             >
               Masuk Akun Demo (NIM 2509116041)
-            </button>
+            </GlassButton>
           </form>
         </GlassCard>
       </div>
 
-      <footer className="mt-8 border-t border-[var(--color-rule-soft)] pt-4 flex items-center justify-between gap-2">
+      <footer className="mt-8 flex items-center justify-between gap-2 border-t border-[var(--color-rule-soft)] pt-4">
         <span className="text-xs text-[var(--color-ink-2)]">
           Kendala akun AIS?
         </span>
-        <button
+        <GlassButton
           type="button"
+          material="clear"
+          size="sm"
+          icon={<HugeiconsIcon icon={CustomerSupportIcon} size={15} />}
+          iconPosition="start"
           onClick={onOpenAdminSupport}
-          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] whitespace-nowrap"
+          className="text-xs font-semibold text-[var(--color-accent)]"
         >
-          <HugeiconsIcon icon={CustomerSupportIcon} size={15} />
-          <span>Hubungi Admin</span>
-        </button>
+          Hubungi Admin
+        </GlassButton>
       </footer>
     </div>
   )

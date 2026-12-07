@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown01Icon, Clock01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
 import {
   GlassDropdownMenu,
   GlassDropdownMenuContent,
   GlassDropdownMenuItem,
   GlassDropdownMenuTrigger,
 } from '@/components/liquid-glass/glass-dropdown-menu'
+import { GlassLens } from '@/components/liquid-glass/glass-lens'
 import { useApp } from '@/context/AppContext'
 import {
   AREA_TRENDS,
@@ -100,31 +102,42 @@ export function TrenView() {
         </GlassDropdownMenu>
       </div>
 
-      {/* Day selector pills */}
-      <div
-        role="group"
-        aria-label="Pilih hari"
-        className="mt-4 grid grid-cols-7 gap-1.5"
-      >
-        {DAYS_OF_WEEK.map((d) => {
-          const active = selectedDay === d.code
-          return (
-            <button
-              key={d.code}
-              type="button"
-              aria-pressed={active}
-              aria-label={d.fullName}
-              onClick={() => setSelectedDay(d.code)}
-              className={`min-h-[40px] cursor-pointer rounded-full border text-xs font-bold whitespace-nowrap transition-colors duration-150 ${
-                active
-                  ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-                  : 'border-[var(--color-rule)] bg-[var(--color-surface)] text-[var(--color-ink-2)] hover:text-[var(--color-ink)]'
-              }`}
-            >
-              {d.code}
-            </button>
-          )
-        })}
+      {/* Liquid Glass Lens Day Selector */}
+      <div className="mt-4 rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-1">
+        <SegmentedControl<DayCode>
+          aria-label="Pilih hari"
+          value={selectedDay}
+          onValueChange={(next) => {
+            if (next) setSelectedDay(next)
+          }}
+          data-glass-host=""
+          className="relative isolate grid w-full grid-cols-7 items-center gap-0.5"
+        >
+          <GlassLens value={selectedDay} />
+          {DAYS_OF_WEEK.map((d) => {
+            const active = selectedDay === d.code
+            return (
+              <SegmentedControlItem
+                key={d.code}
+                value={d.code}
+                aria-label={d.fullName}
+                className={`relative flex min-h-[38px] cursor-pointer items-center justify-center rounded-full text-[11px] font-bold whitespace-nowrap select-none outline-none ${
+                  active
+                    ? 'text-[var(--color-accent)]'
+                    : 'text-[var(--color-ink-2)] hover:text-[var(--color-ink)]'
+                }`}
+              >
+                {active && (
+                  <span
+                    data-glass-highlight=""
+                    className="absolute inset-0 rounded-full bg-[var(--color-surface)] [[data-glass-moving]_&]:opacity-0"
+                  />
+                )}
+                <span className="relative z-20">{d.code}</span>
+              </SegmentedControlItem>
+            )
+          })}
+        </SegmentedControl>
       </div>
 
       {/* Stat-Led Summary Strip */}
@@ -179,7 +192,7 @@ export function TrenView() {
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-8 items-end gap-2 h-[180px] border-b border-[var(--color-rule-soft)] pb-2">
+        <div className="mt-5 grid h-[180px] grid-cols-8 items-end gap-2 border-b border-[var(--color-rule-soft)] pb-2">
           {daySeries.map((pt, idx) => {
             const isNow =
               selectedDay === witaNow.dayCode && idx === witaNow.hourIndex

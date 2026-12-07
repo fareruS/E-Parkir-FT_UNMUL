@@ -1,5 +1,6 @@
 import { SlidersHorizontalIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { GlassTabs } from '@/components/liquid-glass'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import {
   GlassPopover,
@@ -12,11 +13,11 @@ import {
 import { useApp } from '@/context/AppContext'
 import type { VehicleFilter } from '@/types/parking'
 
-const VEHICLES: readonly { id: VehicleFilter; label: string }[] = [
-  { id: 'all', label: 'Semua' },
-  { id: 'motor', label: 'Motor' },
-  { id: 'mobil', label: 'Mobil' },
-]
+const VEHICLES = [
+  { value: 'all' as VehicleFilter, label: 'Semua' },
+  { value: 'motor' as VehicleFilter, label: 'Motor' },
+  { value: 'mobil' as VehicleFilter, label: 'Mobil' },
+] as const
 
 export function QuickPrefsPopover() {
   const {
@@ -78,28 +79,18 @@ export function QuickPrefsPopover() {
         </div>
 
         <div className="mt-4 border-t border-[var(--color-rule-soft)] pt-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-ink-2)]">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-ink-2)]">
             Filter Bawaan
           </p>
-          <div className="mt-2 grid grid-cols-3 gap-1.5">
-            {VEHICLES.map((item) => {
-              const active = defaultVehicle === item.id
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setDefaultVehicle(item.id)}
-                  className={`min-h-[36px] cursor-pointer rounded-full border px-2 text-xs font-semibold whitespace-nowrap transition-colors duration-150 ${
-                    active
-                      ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-                      : 'border-[var(--color-rule)] bg-[var(--color-surface)] text-[var(--color-ink-2)] hover:text-[var(--color-ink)]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              )
-            })}
-          </div>
+          <GlassTabs<VehicleFilter>
+            aria-label="Filter kendaraan bawaan"
+            size="sm"
+            value={defaultVehicle}
+            onValueChange={setDefaultVehicle}
+            options={VEHICLES}
+            highlightClassName="bg-[var(--color-surface)]"
+            className="w-full justify-between border border-[var(--color-rule)] bg-[var(--color-paper-2)] [&>*]:flex-1"
+          />
         </div>
 
         <div className="mt-4 flex justify-end">

@@ -6,6 +6,7 @@ import {
   Logout01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { GlassTabs } from '@/components/liquid-glass'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import {
   GlassDialog,
@@ -21,17 +22,17 @@ import type { ThemeMode, VehicleFilter } from '@/types/parking'
 
 export type SettingsSubPage = 'pusat-bantuan' | 'hubungi-admin' | 'tentang'
 
-const THEME_OPTIONS: readonly { id: ThemeMode; label: string }[] = [
-  { id: 'light', label: 'Terang' },
-  { id: 'dark', label: 'Gelap' },
-  { id: 'system', label: 'Sistem' },
-]
+const THEME_OPTIONS = [
+  { value: 'light' as ThemeMode, label: 'Terang' },
+  { value: 'dark' as ThemeMode, label: 'Gelap' },
+  { value: 'system' as ThemeMode, label: 'Sistem' },
+] as const
 
-const VEHICLE_OPTIONS: readonly { id: VehicleFilter; label: string }[] = [
-  { id: 'all', label: 'Semua' },
-  { id: 'motor', label: 'Motor' },
-  { id: 'mobil', label: 'Mobil' },
-]
+const VEHICLE_OPTIONS = [
+  { value: 'all' as VehicleFilter, label: 'Semua' },
+  { value: 'motor' as VehicleFilter, label: 'Motor' },
+  { value: 'mobil' as VehicleFilter, label: 'Mobil' },
+] as const
 
 export function PengaturanView({
   onNavigateSubPage,
@@ -80,7 +81,7 @@ export function PengaturanView({
             <p className="tnum text-xs font-medium text-[var(--color-ink-2)]">
               NIM {user?.nim ?? '—'}
             </p>
-            <p className="mt-0.5 truncate text-xs text-[var(--color-accent)] font-semibold">
+            <p className="mt-0.5 truncate text-xs font-semibold text-[var(--color-accent)]">
               {user?.faculty ?? 'Fakultas Teknik UNMUL'}
             </p>
           </div>
@@ -94,55 +95,33 @@ export function PengaturanView({
         </h2>
 
         <div className="mt-3">
-          <p className="text-xs font-medium text-[var(--color-ink-2)]">
+          <p className="mb-2 text-xs font-medium text-[var(--color-ink-2)]">
             Tema Warna
           </p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {THEME_OPTIONS.map((t) => {
-              const active = themeMode === t.id
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setThemeMode(t.id)}
-                  className={`min-h-[40px] cursor-pointer rounded-full border text-xs font-semibold whitespace-nowrap transition-colors duration-150 ${
-                    active
-                      ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-                      : 'border-[var(--color-rule)] bg-[var(--color-paper-2)]/60 text-[var(--color-ink-2)]'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              )
-            })}
-          </div>
+          <GlassTabs<ThemeMode>
+            aria-label="Pilih tema warna"
+            size="md"
+            value={themeMode}
+            onValueChange={setThemeMode}
+            options={THEME_OPTIONS}
+            highlightClassName="bg-[var(--color-surface)]"
+            className="w-full justify-between border border-[var(--color-rule)] bg-[var(--color-paper-2)] [&>*]:flex-1"
+          />
         </div>
 
         <div className="mt-4 border-t border-[var(--color-rule-soft)] pt-4">
-          <p className="text-xs font-medium text-[var(--color-ink-2)]">
+          <p className="mb-2 text-xs font-medium text-[var(--color-ink-2)]">
             Filter Kendaraan Bawaan
           </p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {VEHICLE_OPTIONS.map((v) => {
-              const active = defaultVehicle === v.id
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setDefaultVehicle(v.id)}
-                  className={`min-h-[40px] cursor-pointer rounded-full border text-xs font-semibold whitespace-nowrap transition-colors duration-150 ${
-                    active
-                      ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-                      : 'border-[var(--color-rule)] bg-[var(--color-paper-2)]/60 text-[var(--color-ink-2)]'
-                  }`}
-                >
-                  {v.label}
-                </button>
-              )
-            })}
-          </div>
+          <GlassTabs<VehicleFilter>
+            aria-label="Filter kendaraan bawaan"
+            size="md"
+            value={defaultVehicle}
+            onValueChange={setDefaultVehicle}
+            options={VEHICLE_OPTIONS}
+            highlightClassName="bg-[var(--color-surface)]"
+            className="w-full justify-between border border-[var(--color-rule)] bg-[var(--color-paper-2)] [&>*]:flex-1"
+          />
         </div>
 
         <div className="mt-4 border-t border-[var(--color-rule-soft)] pt-4 [&>div]:flex [&>div]:w-full [&>div]:justify-between">
@@ -202,17 +181,17 @@ export function PengaturanView({
         ))}
       </section>
 
-      {/* Sign out with Liquid Glass Alert Dialog */}
+      {/* Sign out with Liquid Glass Trigger & Alert Dialog */}
       <div className="mt-6">
         <GlassDialog alert>
-          <GlassDialogTrigger asChild>
-            <button
-              type="button"
-              className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--color-full)]/35 bg-[var(--color-full-bg)] px-5 text-sm font-bold text-[var(--color-full)] whitespace-nowrap"
-            >
-              <HugeiconsIcon icon={Logout01Icon} size={17} strokeWidth={2.2} />
-              <span>Keluar dari Akun</span>
-            </button>
+          <GlassDialogTrigger
+            material="tinted"
+            size="lg"
+            icon={<HugeiconsIcon icon={Logout01Icon} size={17} strokeWidth={2.2} />}
+            iconPosition="start"
+            className="w-full bg-[var(--color-full-bg)] font-bold text-[var(--color-full)]"
+          >
+            Keluar dari Akun
           </GlassDialogTrigger>
           <GlassDialogContent>
             <GlassDialogTitle>Keluar dari sesi AIS?</GlassDialogTitle>

@@ -5,6 +5,11 @@ import {
   MinusSignIcon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import {
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupSeparator,
+} from '@/components/liquid-glass'
 import { getStatusTokenClasses } from '@/data/parkingData'
 import type { MapMode, ParkingArea, VehicleFilter } from '@/types/parking'
 
@@ -254,37 +259,43 @@ export const CampusMap = memo(function CampusMap({
         </span>
       </div>
 
-      {/* Bottom-right zoom controls */}
-      <div className="absolute right-3 bottom-3 z-20 flex items-center gap-1 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/95 p-1 shadow-[var(--shadow-card)]">
-        <button
-          type="button"
+      {/* Bottom-right Liquid Glass zoom controls */}
+      <GlassButtonGroup
+        aria-label="Kontrol zoom peta"
+        material="clear"
+        size="sm"
+        className="absolute right-3 bottom-3 z-20"
+      >
+        <GlassButtonGroupItem
           onClick={() => setZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))))}
           disabled={zoom <= 1}
           aria-label="Perkecil peta"
-          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--color-ink)] hover:bg-[var(--color-paper-2)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="px-2.5 text-[var(--color-ink)]"
         >
-          <HugeiconsIcon icon={MinusSignIcon} size={15} strokeWidth={2.2} />
-        </button>
+          <HugeiconsIcon icon={MinusSignIcon} size={14} strokeWidth={2.2} />
+        </GlassButtonGroupItem>
         {zoom > 1 && (
-          <button
-            type="button"
-            onClick={() => setZoom(1)}
-            aria-label="Reset zoom peta"
-            className="tnum min-h-[36px] cursor-pointer rounded-full bg-[var(--color-accent-soft)] px-2 text-[11px] font-semibold text-[var(--color-accent)]"
-          >
-            {zoom.toFixed(2).replace(/\.00$/, '')}x
-          </button>
+          <>
+            <GlassButtonGroupSeparator />
+            <GlassButtonGroupItem
+              onClick={() => setZoom(1)}
+              aria-label="Reset zoom peta"
+              className="tnum px-2.5 text-[11px] font-bold text-[var(--color-accent)]"
+            >
+              {zoom.toFixed(2).replace(/\.00$/, '')}x
+            </GlassButtonGroupItem>
+          </>
         )}
-        <button
-          type="button"
+        <GlassButtonGroupSeparator />
+        <GlassButtonGroupItem
           onClick={() => setZoom((z) => Math.min(1.75, Number((z + 0.25).toFixed(2))))}
           disabled={zoom >= 1.75}
           aria-label="Perbesar peta"
-          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[var(--color-accent)] hover:bg-[var(--color-paper-2)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="px-2.5 text-[var(--color-accent)]"
         >
-          <HugeiconsIcon icon={Add01Icon} size={15} strokeWidth={2.2} />
-        </button>
-      </div>
+          <HugeiconsIcon icon={Add01Icon} size={14} strokeWidth={2.2} />
+        </GlassButtonGroupItem>
+      </GlassButtonGroup>
 
       {/* Map viewport with clean architectural transform for 2D/3D and zoom */}
       <div className="relative aspect-[360/320] w-full overflow-hidden">

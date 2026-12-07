@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import {
-  ArrowDown01Icon,
-  ArrowLeft01Icon,
-  CustomerSupportIcon,
-} from '@hugeicons/core-free-icons'
+import { ArrowLeft01Icon, CustomerSupportIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { GlassButton } from '@/components/liquid-glass'
+import {
+  GlassAccordion,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionTrigger,
+} from '@/components/liquid-glass/glass-accordion'
 
 const FAQ_ITEMS = [
   {
@@ -26,7 +27,7 @@ const FAQ_ITEMS = [
     answer:
       'Tidak. Aplikasi hanya menyimpan NIM dan nama mahasiswa untuk sesi aktif tanpa menyimpan kata sandi Unmul Anda.',
   },
-]
+] as const
 
 export function PusatBantuanView({
   onBack,
@@ -35,8 +36,6 @@ export function PusatBantuanView({
   onBack: () => void
   onOpenAdminSupport: () => void
 }) {
-  const [openId, setOpenId] = useState('status')
-
   return (
     <div className="px-4 pt-5 pb-16">
       <header className="flex items-center gap-3">
@@ -57,52 +56,36 @@ export function PusatBantuanView({
         </div>
       </header>
 
-      <section className="mt-6 rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]">
-        <h2 className="text-base font-bold text-[var(--color-ink)]">
+      <section className="mt-6">
+        <h2 className="mb-3 text-base font-bold text-[var(--color-ink)]">
           Pertanyaan Umum
         </h2>
 
-        <div className="mt-2 divide-y divide-[var(--color-rule-soft)]">
-          {FAQ_ITEMS.map((item) => {
-            const isOpen = openId === item.id
-            return (
-              <div key={item.id} className="py-2">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenId(isOpen ? '' : item.id)}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 text-left"
-                >
-                  <span className="text-sm font-bold text-[var(--color-ink)]">
-                    {item.question}
-                  </span>
-                  <HugeiconsIcon
-                    icon={ArrowDown01Icon}
-                    size={16}
-                    className={`shrink-0 text-[var(--color-accent)] transition-transform duration-150 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <p className="pb-2 text-xs leading-relaxed text-[var(--color-ink-2)]">
-                    {item.answer}
-                  </p>
-                )}
-              </div>
-            )
-          })}
-        </div>
+        <GlassAccordion variant="tiles" defaultValue={['status']} className="w-full">
+          {FAQ_ITEMS.map((item) => (
+            <GlassAccordionItem key={item.id} value={item.id}>
+              <GlassAccordionTrigger className="text-sm font-bold text-[var(--color-ink)]">
+                {item.question}
+              </GlassAccordionTrigger>
+              <GlassAccordionContent className="text-xs leading-relaxed text-[var(--color-ink-2)]">
+                {item.answer}
+              </GlassAccordionContent>
+            </GlassAccordionItem>
+          ))}
+        </GlassAccordion>
       </section>
 
-      <button
+      <GlassButton
         type="button"
+        material="tinted"
+        size="lg"
+        icon={<HugeiconsIcon icon={CustomerSupportIcon} size={18} />}
+        iconPosition="start"
         onClick={onOpenAdminSupport}
-        className="mt-5 inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-accent)] px-5 text-sm font-bold text-[var(--color-accent-ink)] whitespace-nowrap hover:bg-[var(--color-accent-hover)]"
+        className="mt-6 w-full bg-[var(--color-accent)] font-bold text-[var(--color-accent-ink)]"
       >
-        <HugeiconsIcon icon={CustomerSupportIcon} size={18} />
-        <span>Hubungi Administrator</span>
-      </button>
+        Hubungi Administrator
+      </GlassButton>
     </div>
   )
 }

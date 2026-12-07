@@ -8,16 +8,21 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { QuickPrefsPopover } from '@/components/QuickPrefsPopover'
 import { StatusBadge } from '@/components/StatusBadge'
-import { GlassButton } from '@/components/liquid-glass'
+import {
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupSeparator,
+  GlassTabs,
+} from '@/components/liquid-glass'
 import { useApp } from '@/context/AppContext'
 import { filterAreasByVehicle, summarizeCapacity } from '@/lib/parking-core'
 import type { VehicleFilter } from '@/types/parking'
 
-const FILTERS: readonly { id: VehicleFilter; label: string }[] = [
-  { id: 'all', label: 'Semua' },
-  { id: 'motor', label: 'Motor' },
-  { id: 'mobil', label: 'Mobil' },
-]
+const FILTERS = [
+  { value: 'all' as VehicleFilter, label: 'Semua' },
+  { value: 'motor' as VehicleFilter, label: 'Motor' },
+  { value: 'mobil' as VehicleFilter, label: 'Mobil' },
+] as const
 
 export const BerandaView = memo(function BerandaView({
   onSelectArea,
@@ -56,7 +61,7 @@ export const BerandaView = memo(function BerandaView({
 
   return (
     <div className="px-4 pt-5 pb-32">
-      <header className="flex items-start justify-between gap-3">
+      <header className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-xs font-medium text-[var(--color-ink-2)]">
             {user?.name ?? 'Mahasiswa FT'} ·{' '}
@@ -68,20 +73,20 @@ export const BerandaView = memo(function BerandaView({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <GlassButton
-            size="md"
-            icon
-            aria-label="Segarkan ketersediaan slot"
-            onClick={() => void refreshAreas()}
-            className="h-11 w-11 !px-0"
-          >
-            <HugeiconsIcon
-              icon={RefreshIcon}
-              size={18}
-              strokeWidth={2}
-              className={syncStatus === 'loading' ? 'animate-spin' : undefined}
-            />
-          </GlassButton>
+          <GlassButtonGroup aria-label="Aksi cepat" material="clear" size="md">
+            <GlassButtonGroupItem
+              reveal="Segarkan"
+              aria-label="Segarkan ketersediaan slot"
+              onClick={() => void refreshAreas()}
+            >
+              <HugeiconsIcon
+                icon={RefreshIcon}
+                size={18}
+                strokeWidth={2}
+                className={syncStatus === 'loading' ? 'animate-spin' : undefined}
+              />
+            </GlassButtonGroupItem>
+          </GlassButtonGroup>
           <QuickPrefsPopover />
         </div>
       </header>
@@ -132,30 +137,17 @@ export const BerandaView = memo(function BerandaView({
         </div>
       </section>
 
-      {/* Vehicle Filter Pills */}
-      <div
-        role="group"
-        aria-label="Filter jenis kendaraan"
-        className="mt-5 flex items-center gap-2"
-      >
-        {FILTERS.map((item) => {
-          const active = activeFilter === item.id
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setFilterOverride(item.id)}
-              className={`min-h-[44px] cursor-pointer rounded-full border px-4 text-xs font-semibold whitespace-nowrap transition-colors duration-150 ${
-                active
-                  ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
-                  : 'border-[var(--color-rule)] bg-[var(--color-surface)] text-[var(--color-ink-2)] hover:text-[var(--color-ink)]'
-              }`}
-            >
-              {item.label}
-            </button>
-          )
-        })}
+      {/* Liquid Glass Lens Vehicle Filter Tabs */}
+      <div className="mt-5">
+        <GlassTabs<VehicleFilter>
+          aria-label="Filter jenis kendaraan"
+          size="md"
+          value={activeFilter}
+          onValueChange={setFilterOverride}
+          options={FILTERS}
+          highlightClassName="bg-[var(--color-surface)]"
+          className="border border-[var(--color-rule)] bg-[var(--color-paper-2)]"
+        />
       </div>
 
       {/* Parking Areas List */}
@@ -227,23 +219,28 @@ export const BerandaView = memo(function BerandaView({
                   </div>
                 </div>
 
-                <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[var(--color-rule-soft)] pt-3">
-                  <button
-                    type="button"
-                    onClick={() => onOpenMap(area.id)}
-                    className="min-h-[40px] cursor-pointer text-xs font-semibold text-[var(--color-complement)] whitespace-nowrap hover:underline"
+                <div className="mt-3.5 border-t border-[var(--color-rule-soft)] pt-3">
+                  <GlassButtonGroup
+                    aria-label={`Aksi ${area.shortName}`}
+                    material="clear"
+                    size="md"
+                    className="w-full"
                   >
-                    Lihat di Peta
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onSelectArea(area.id)}
-                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-full bg-[var(--color-paper-2)] px-3.5 text-xs font-bold text-[var(--color-ink)] whitespace-nowrap transition-colors duration-150 hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-accent)]"
-                  >
-                    <span>Detail Slot</span>
-                    <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.2} />
-                  </button>
+                    <GlassButtonGroupItem
+                      onClick={() => onOpenMap(area.id)}
+                      className="flex-1 text-xs font-semibold text-[var(--color-complement)]"
+                    >
+                      Lihat di Peta
+                    </GlassButtonGroupItem>
+                    <GlassButtonGroupSeparator />
+                    <GlassButtonGroupItem
+                      onClick={() => onSelectArea(area.id)}
+                      className="flex-1 gap-1 text-xs font-bold text-[var(--color-accent)]"
+                    >
+                      <span>Detail Slot</span>
+                      <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.2} />
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
                 </div>
               </article>
             )
