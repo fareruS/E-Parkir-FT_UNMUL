@@ -107,12 +107,12 @@ export function buildEnvironment(tex, assets) {
   ];
   root.add(makeWorldPolygonMesh(plazaPts, materials.conblock, 0.01));
 
-  // Compact Lecture Building conblock apron: flush at x = -51.6 along the West pathway,
-  // covering all 4 NW motorbike rows + both driving aisles + SW yard while keeping the outer NW corner green
+  // Expanded Lecture Building conblock apron: flush at x = -51.6 along the West pathway,
+  // accommodating all 5 NW motorbike rows (including added building-side row) + SW/South border rows
   const lectureApronPts = [
-    [-51.6, -26.8],
-    [-29.5, -47.5],
-    [-21.0, -54.0],
+    [-51.6, -36.5],
+    [-36.5, -53.5],
+    [-21.0, -56.0],
     [-3.5, -54.0],
     [-3.5, -28.0],
     [-12.0, 11.4],
@@ -441,7 +441,7 @@ export function buildEnvironment(tex, assets) {
     if (masLoc.x > -27.0 && masLoc.x < 24.0 && masLoc.z > -39.5 && masLoc.z < -7.0) return true;
     // Keep the Lecture NW/SW paved motorbike lot clear of trees
     const lecLoc = worldToLocal(lecture, tx, tz);
-    if (lecLoc.x > -36 && lecLoc.x < 19 && lecLoc.z > -27.0 && lecLoc.z < 12) return true;
+    if (lecLoc.x > -36 && lecLoc.x < 19 && lecLoc.z > -31.0 && lecLoc.z < 12) return true;
     if (Math.hypot((tx - 42) / 19, (tz - 74) / 14) < 1.05) return true;
     for (const rp of roadSamples) {
       if (Math.hypot(tx - rp.x, tz - rp.z) < 7.2) return true;

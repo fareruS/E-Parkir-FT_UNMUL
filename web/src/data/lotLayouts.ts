@@ -10,10 +10,9 @@ export const LOT_LAYOUTS: Record<string, LotLayout> = {
       { code: 'A02', x: 30, y: 20, w: 19, h: 24, rotation: 0 },
       { code: 'A03', x: 51, y: 20, w: 19, h: 24, rotation: 0 },
       { code: 'A04', x: 72, y: 20, w: 19, h: 24, rotation: 0 },
-      { code: 'B01', x: 9, y: 58, w: 19, h: 24, rotation: 0 },
-      { code: 'B02', x: 30, y: 58, w: 19, h: 24, rotation: 0 },
-      { code: 'B03', x: 51, y: 58, w: 19, h: 24, rotation: 0 },
-      { code: 'B04', x: 72, y: 58, w: 19, h: 24, rotation: 0 },
+      { code: 'B01', x: 18, y: 58, w: 19, h: 24, rotation: 0 },
+      { code: 'B02', x: 40, y: 58, w: 19, h: 24, rotation: 0 },
+      { code: 'B03', x: 62, y: 58, w: 19, h: 24, rotation: 0 },
     ],
   },
 }

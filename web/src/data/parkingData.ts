@@ -69,15 +69,19 @@ export function getCurrentWitaTimeContext(): {
   return { dayCode, hourIndex: bestIdx }
 }
 
-function buildSlots(occupiedIndices: number[]): BlockSlot[] {
-  const occupiedSet = new Set(occupiedIndices)
-  const rows = ['A', 'B', 'C', 'D']
+function buildSlots(totalSlots: number, occupiedCount: number): BlockSlot[] {
+  const target = Math.max(0, Math.min(totalSlots, occupiedCount))
+  const perRow = totalSlots <= 8 ? 4 : totalSlots <= 24 ? 6 : 10
   const slots: BlockSlot[] = []
-  for (let i = 1; i <= 24; i++) {
-    const rowChar = rows[Math.floor((i - 1) / 6)]
-    const colNum = ((i - 1) % 6) + 1
-    const code = `${rowChar}0${colNum}`
-    slots.push({ id: code, code, occupied: occupiedSet.has(i) })
+  let acc = 0
+  for (let i = 0; i < totalSlots; i++) {
+    acc += target
+    const occupied = acc >= totalSlots
+    if (occupied) acc -= totalSlots
+    const rowChar = String.fromCharCode(65 + Math.floor(i / perRow))
+    const colNum = (i % perRow) + 1
+    const code = `${rowChar}${colNum < 10 ? '0' : ''}${colNum}`
+    slots.push({ id: code, code, occupied })
   }
   return slots
 }
@@ -92,10 +96,10 @@ export const INITIAL_PARKING_AREAS: ParkingArea[] = [
     vehicleLabel: 'Motor',
     blockLabel: 'Area Khusus Motor · Blok Timur',
     entryLabel: 'Pintu Masuk Parkiran Masjaya',
-    availableSlots: 28,
-    totalSlots: 80,
+    availableSlots: 14,
+    totalSlots: 32,
     status: 'Tersedia',
-    slots: buildSlots([1, 2, 4, 6, 7, 9, 10, 11, 13, 15, 16, 18, 20, 22, 24]),
+    slots: buildSlots(32, 18),
   },
   {
     id: 'masjaya-mobil',
@@ -106,10 +110,10 @@ export const INITIAL_PARKING_AREAS: ParkingArea[] = [
     vehicleLabel: 'Mobil',
     blockLabel: 'Area Khusus Mobil · Blok Selatan',
     entryLabel: 'Gerbang Mobil Masjaya',
-    availableSlots: 4,
-    totalSlots: 30,
+    availableSlots: 1,
+    totalSlots: 7,
     status: 'Hampir Penuh',
-    slots: buildSlots([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23]),
+    slots: buildSlots(7, 6),
   },
   {
     id: 'gedung-c-motor',
@@ -120,10 +124,10 @@ export const INITIAL_PARKING_AREAS: ParkingArea[] = [
     vehicleLabel: 'Motor',
     blockLabel: 'Area Khusus Motor · Blok Utara',
     entryLabel: 'Pintu Masuk Gedung C',
-    availableSlots: 34,
-    totalSlots: 60,
+    availableSlots: 74,
+    totalSlots: 250,
     status: 'Tersedia',
-    slots: buildSlots([1, 2, 4, 5, 7, 8, 10, 12, 14, 17, 19, 21, 22]),
+    slots: buildSlots(250, 176),
   },
   {
     id: 'gedung-c-mobil',
@@ -135,9 +139,9 @@ export const INITIAL_PARKING_AREAS: ParkingArea[] = [
     blockLabel: 'Area Khusus Mobil · Blok Barat',
     entryLabel: 'Portal Mobil Gedung C',
     availableSlots: 0,
-    totalSlots: 24,
+    totalSlots: 7,
     status: 'Penuh',
-    slots: buildSlots(Array.from({ length: 24 }, (_, idx) => idx + 1)),
+    slots: buildSlots(7, 7),
   },
   {
     id: 'gedung-d-motor',
@@ -148,10 +152,10 @@ export const INITIAL_PARKING_AREAS: ParkingArea[] = [
     vehicleLabel: 'Motor',
     blockLabel: 'Area Khusus Motor · Blok Tengah',
     entryLabel: 'Pintu Masuk Gedung D',
-    availableSlots: 12,
-    totalSlots: 70,
+    availableSlots: 15,
+    totalSlots: 60,
     status: 'Hampir Penuh',
-    slots: buildSlots([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 23]),
+    slots: buildSlots(60, 45),
   },
   {
     id: 'gedung-d-mobil',
@@ -162,10 +166,10 @@ export const INITIAL_PARKING_AREAS: ParkingArea[] = [
     vehicleLabel: 'Mobil',
     blockLabel: 'Area Khusus Mobil · Blok Timur',
     entryLabel: 'Gerbang Mobil Gedung D',
-    availableSlots: 14,
-    totalSlots: 36,
+    availableSlots: 3,
+    totalSlots: 8,
     status: 'Tersedia',
-    slots: buildSlots([1, 3, 4, 6, 7, 8, 10, 11, 13, 15, 16, 18, 20, 22, 23]),
+    slots: buildSlots(8, 5),
   },
 ]
 

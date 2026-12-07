@@ -119,13 +119,13 @@ export function buildParkingAndVehicles(tex, assets) {
     buildStallLines(s, motoLineMats, 0.055, 0.026);
   }
 
-  // White lane-divider lines along the two driving aisles between the 4 NW Lecture motorbike rows
+  // White lane-divider lines along the two driving aisles between the 5 NW Lecture motorbike rows
   const lecture = getBuildingById('lecture');
-  for (const lz of [-12.8, -14.9, -19.7, -21.8]) {
-    const wp = localToWorld(lecture, 1.5, lz);
+  for (const lz of [-15.4, -17.3, -22.3, -24.2]) {
+    const wp = localToWorld(lecture, -1.0, lz);
     dummy.position.set(wp.x, 0.027, wp.z);
     dummy.rotation.set(0, lecture.rotY, 0);
-    dummy.scale.set(25.0, 0.012, 0.12);
+    dummy.scale.set(28.8, 0.012, 0.12);
     dummy.updateMatrix();
     motoLineMats.push(dummy.matrix.clone());
   }
