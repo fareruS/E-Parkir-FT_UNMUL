@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SmartPhone01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -11,32 +11,36 @@ import {
   GlassDialogTitle,
 } from '@/components/liquid-glass/glass-dialog'
 
-const DISMISS_KEY = 'eparkir_desktop_notice_dismissed'
+const HIDE_FOREVER_KEY = 'eparkir_desktop_notice_hide_forever'
 
-function isDismissed(): boolean {
+function isHiddenForever(): boolean {
   try {
-    return sessionStorage.getItem(DISMISS_KEY) === '1'
+    return localStorage.getItem(HIDE_FOREVER_KEY) === '1'
   } catch {
     return false
   }
 }
 
-function markDismissed(): void {
+function hideForever(): void {
   try {
-    sessionStorage.setItem(DISMISS_KEY, '1')
+    localStorage.setItem(HIDE_FOREVER_KEY, '1')
   } catch {}
 }
 
 export function DesktopNoticeDialog() {
   const [open, setOpen] = useState(false)
+  const [dontShowAgain, setDontShowAgain] = useState(false)
+  const dismissedThisLoadRef = useRef(false)
 
   useEffect(() => {
     const mql = window.matchMedia('(min-width: 768px)')
-    if (mql.matches && !isDismissed()) {
+    if (mql.matches && !isHiddenForever() && !dismissedThisLoadRef.current) {
       setOpen(true)
     }
     const onChange = (e: MediaQueryListEvent) => {
-      if (e.matches && !isDismissed()) setOpen(true)
+      if (e.matches && !isHiddenForever() && !dismissedThisLoadRef.current) {
+        setOpen(true)
+      }
     }
     mql.addEventListener('change', onChange)
     return () => mql.removeEventListener('change', onChange)
@@ -44,7 +48,10 @@ export function DesktopNoticeDialog() {
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next)
-    if (!next) markDismissed()
+    if (!next) {
+      dismissedThisLoadRef.current = true
+      if (dontShowAgain) hideForever()
+    }
   }
 
   return (
@@ -60,6 +67,15 @@ export function DesktopNoticeDialog() {
           Halo! Web ini berjalan lebih bagus di mobile ya. Silakan gunakan
           perangkat mobile kamu untuk pengalaman terbaik.
         </GlassDialogDescription>
+        <label className="mt-1 inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[var(--color-ink-2)] select-none">
+          <input
+            type="checkbox"
+            checked={dontShowAgain}
+            onChange={(e) => setDontShowAgain(e.target.checked)}
+            className="h-4 w-4 cursor-pointer rounded accent-[var(--color-accent)]"
+          />
+          <span>Jangan tampilkan lagi</span>
+        </label>
         <GlassDialogFooter>
           <GlassDialogClose
             variant="solid"
