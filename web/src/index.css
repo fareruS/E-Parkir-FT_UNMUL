@@ -1,0 +1,166 @@
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
+/* Hallmark · genre: modern-minimal · macrostructure: Stat-Led · design-system: design.md · designed-as-app · nav: N5 · footer: none */
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "../tokens.css";
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-style: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  button,
+  [role="tab"],
+  [role="radio"] {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes tab-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tab-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tab-slide-right {
+  animation: tab-slide-from-right 240ms var(--ease-out) backwards;
+}
+
+.tab-slide-left {
+  animation: tab-slide-from-left 240ms var(--ease-out) backwards;
+}
+
+@keyframes ios-lock-exit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ios-unlock-enter {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ios-lock-exit {
+  transform-origin: center 45%;
+  animation: ios-lock-exit 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ios-unlock-enter {
+  transform-origin: center 40%;
+  animation: ios-unlock-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes bar-grow-in {
+  from {
+    transform: scaleY(0);
+    opacity: 0.25;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes bar-label-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.chart-bar-enter {
+  transform-origin: bottom;
+  animation: bar-grow-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chart-label-enter {
+  animation: bar-label-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-slide-right,
+  .tab-slide-left,
+  .ios-lock-exit,
+  .ios-unlock-enter {
+    animation-name: tab-fade-only;
+    animation-duration: 120ms;
+  }
+  .chart-bar-enter,
+  .chart-label-enter {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes tab-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
