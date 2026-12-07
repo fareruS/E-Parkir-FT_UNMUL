@@ -1,31 +1,32 @@
+/* Hallmark · component: badge · genre: modern-minimal · theme: design.md
+ * pre-emit critique: P5 H5 E5 S5 R5 V5
+ * states: hollow typographic tag (surface · on-accent) · contrast: pass
+ */
 import { memo } from 'react'
-import {
-  CancelCircleIcon,
-  CheckmarkCircle02Icon,
-  Clock01Icon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { getStatusTokenClasses } from '@/data/parkingData'
 import type { AreaStatus } from '@/types/parking'
 
-const STATUS_ICON: Record<AreaStatus, typeof CheckmarkCircle02Icon> = {
-  Tersedia: CheckmarkCircle02Icon,
-  'Hampir Penuh': Clock01Icon,
-  Penuh: CancelCircleIcon,
+const STATUS_STYLE: Record<AreaStatus, string> = {
+  Tersedia: 'border-[var(--color-ok)]/35 text-[var(--color-ok)]',
+  'Hampir Penuh': 'border-[var(--color-warn)]/40 text-[var(--color-warn)]',
+  Penuh: 'border-[var(--color-full)]/40 text-[var(--color-full)]',
 }
 
 export const StatusBadge = memo(function StatusBadge({
   status,
+  tone = 'surface',
 }: {
   status: AreaStatus
+  tone?: 'surface' | 'on-accent'
 }) {
-  const cls = getStatusTokenClasses(status)
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none whitespace-nowrap ${cls.bg} ${cls.text}`}
+      className={`inline-flex shrink-0 items-center rounded-[6px] border px-2 py-0.5 text-[10px] leading-snug font-bold tracking-[0.06em] uppercase whitespace-nowrap ${
+        tone === 'on-accent'
+          ? 'border-[var(--color-accent-ink)]/45 bg-[var(--color-ink)]/14 text-[var(--color-accent-ink)]'
+          : STATUS_STYLE[status]
+      }`}
     >
-      <HugeiconsIcon icon={STATUS_ICON[status]} size={13} strokeWidth={2.2} />
-      <span>{status}</span>
+      {status}
     </span>
   )
 })

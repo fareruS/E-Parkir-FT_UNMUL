@@ -187,7 +187,7 @@ export const BerandaView = memo(function BerandaView({
                     tempat kosong dari {recommendedArea.totalSlots}
                   </span>
                 </div>
-                <StatusBadge status={recommendedArea.status} />
+                <StatusBadge status={recommendedArea.status} tone="on-accent" />
               </div>
 
               <div
