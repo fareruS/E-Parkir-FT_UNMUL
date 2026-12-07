@@ -182,6 +182,9 @@ export function GlassButtonGroup({
   const white = material === 'tinted' && !/(^|\s)!?bg-/.test(className) ? WHITE : ''
   // Any `rounded-*` class of your own replaces the group's corners.
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : vertical ? bodies[size].stacked : 'rounded-full'
+  const hasReveal = Children.toArray(children).some(
+    (child) => isValidElement<{ reveal?: string }>(child) && child.props.reveal !== undefined,
+  )
   return (
     <Frame
       orientation={orientation}
@@ -194,7 +197,16 @@ export function GlassButtonGroup({
       {...rest}
     >
       {/* The glass layer must be the host's first child. */}
-      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} tint={tint} optics={vertical ? STACKED : undefined} />}
+      {popup ? (
+        <GlassPopupAnchor popup={popup} />
+      ) : (
+        <GlassLayer
+          material={material}
+          tint={tint}
+          slack={hasReveal ? { x: 160, fixedWidth: true } : undefined}
+          optics={vertical ? STACKED : undefined}
+        />
+      )}
       <GroupContext.Provider value={{ size, vertical }}>{children}</GroupContext.Provider>
     </Frame>
   )

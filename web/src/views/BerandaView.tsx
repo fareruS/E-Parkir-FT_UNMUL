@@ -10,11 +10,8 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { QuickPrefsPopover } from '@/components/QuickPrefsPopover'
 import { StatusBadge } from '@/components/StatusBadge'
 import {
-  GlassButton,
   GlassButtonGroup,
   GlassButtonGroupItem,
-  GlassButtonGroupSeparator,
-  GlassCard,
   GlassTabs,
 } from '@/components/liquid-glass'
 import { useApp } from '@/context/AppContext'
@@ -139,11 +136,7 @@ export const BerandaView = memo(function BerandaView({
 
       {/* Rekomendasi Parkir Hero Card */}
       <section aria-label="Rekomendasi parkir terbaik" className="mt-5">
-        <GlassCard
-          blur={6}
-          tint={0.86}
-          className="rounded-[26px] border border-[var(--color-rule)] p-5 shadow-[var(--shadow-card)] sm:p-6"
-        >
+        <article className="rounded-[26px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
           {recommendedArea ? (
             <>
               <div className="flex items-center justify-between gap-3">
@@ -188,32 +181,26 @@ export const BerandaView = memo(function BerandaView({
                 Pembaruan {lastUpdated}
               </p>
 
-              <div className="mt-5">
-                <GlassButtonGroup
-                  aria-label="Aksi rekomendasi"
-                  material="clear"
-                  size="md"
-                  className="w-full"
+              <div className="mt-5 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenMap(recommendedArea.id)}
+                  className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center rounded-full border border-[var(--color-rule)] bg-[var(--color-paper)] px-4 text-xs font-semibold text-[var(--color-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)]"
                 >
-                  <GlassButtonGroupItem
-                    onClick={() => onOpenMap(recommendedArea.id)}
-                    className="flex-1 text-xs font-semibold text-[var(--color-complement)]"
-                  >
-                    Lihat di Peta
-                  </GlassButtonGroupItem>
-                  <GlassButtonGroupSeparator />
-                  <GlassButtonGroupItem
-                    onClick={() => onSelectArea(recommendedArea.id)}
-                    className="flex-1 gap-1 text-xs font-bold text-[var(--color-accent)]"
-                  >
-                    <span>Detail Slot</span>
-                    <HugeiconsIcon
-                      icon={ArrowRight01Icon}
-                      size={14}
-                      strokeWidth={2.2}
-                    />
-                  </GlassButtonGroupItem>
-                </GlassButtonGroup>
+                  Lihat di Peta
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectArea(recommendedArea.id)}
+                  className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--color-accent)] px-4 text-xs font-bold text-[var(--color-accent-ink)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
+                >
+                  <span>Detail Slot</span>
+                  <HugeiconsIcon
+                    icon={ArrowRight01Icon}
+                    size={14}
+                    strokeWidth={2.2}
+                  />
+                </button>
               </div>
             </>
           ) : (
@@ -227,17 +214,16 @@ export const BerandaView = memo(function BerandaView({
               <p className="tnum mt-1.5 text-xs text-[var(--color-ink-2)]">
                 Pembaruan {lastUpdated}
               </p>
-              <GlassButton
-                material="clear"
-                size="md"
+              <button
+                type="button"
                 onClick={() => onOpenMap(filteredAreas[0]?.id ?? 'gedung-c-motor')}
-                className="mt-5 text-xs font-bold text-[var(--color-accent)]"
+                className="mt-5 inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-full bg-[var(--color-accent)] px-5 text-xs font-bold text-[var(--color-accent-ink)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
               >
                 Buka Peta Kampus
-              </GlassButton>
+              </button>
             </div>
           )}
-        </GlassCard>
+        </article>
       </section>
 
       {/* Remaining Parking Areas List */}
@@ -309,32 +295,26 @@ export const BerandaView = memo(function BerandaView({
                   </div>
                 </div>
 
-                <div className="mt-5">
-                  <GlassButtonGroup
-                    aria-label={`Aksi ${area.shortName}`}
-                    material="clear"
-                    size="md"
-                    className="w-full"
+                <div className="mt-5 flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenMap(area.id)}
+                    className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center rounded-full border border-[var(--color-rule)] bg-[var(--color-paper)] px-4 text-xs font-semibold text-[var(--color-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)]"
                   >
-                    <GlassButtonGroupItem
-                      onClick={() => onOpenMap(area.id)}
-                      className="flex-1 text-xs font-semibold text-[var(--color-complement)]"
-                    >
-                      Lihat di Peta
-                    </GlassButtonGroupItem>
-                    <GlassButtonGroupSeparator />
-                    <GlassButtonGroupItem
-                      onClick={() => onSelectArea(area.id)}
-                      className="flex-1 gap-1 text-xs font-bold text-[var(--color-accent)]"
-                    >
-                      <span>Detail Slot</span>
-                      <HugeiconsIcon
-                        icon={ArrowRight01Icon}
-                        size={14}
-                        strokeWidth={2.2}
-                      />
-                    </GlassButtonGroupItem>
-                  </GlassButtonGroup>
+                    Lihat di Peta
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelectArea(area.id)}
+                    className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--color-accent-soft)] px-4 text-xs font-bold text-[var(--color-accent)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
+                  >
+                    <span>Detail Slot</span>
+                    <HugeiconsIcon
+                      icon={ArrowRight01Icon}
+                      size={14}
+                      strokeWidth={2.2}
+                    />
+                  </button>
                 </div>
               </article>
             )

@@ -381,12 +381,11 @@ export function GlassSwap({ children }: { children?: ReactNode }) {
 }
 
 /**
- * How a button changes between its icon and its word (GlassReveal): 320 ms that begin as gently
- * as they end, as the buttons of a notification centre do. (An ease-out of the same length is
- * four fifths over in its first 120 ms, and reads as a snap.) Put it on whatever else of the
- * button changes with it: its padding.
+ * How a button changes between its icon and its word (GlassReveal): 420 ms with a fluid Apple
+ * ease-out deceleration curve so expansion feels organic instead of linear. Put it on whatever
+ * else of the button changes with it: its padding.
  */
-export const GLASS_REVEAL = 'duration-[320ms] ease-[cubic-bezier(0.4,0,0.6,1)] motion-reduce:transition-none'
+export const GLASS_REVEAL = 'duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none'
 
 /**
  * An icon that opens into its word, and back: the other way something changes inside a glass
@@ -435,7 +434,11 @@ export function GlassReveal({ word, shown, keep = false, children }: { word: Rea
           style={wide ? { width: `calc(${wide.word}px * ${open})`, opacity: open } : { maxWidth: `calc(999px * ${open})`, opacity: open }}
         >
           {/* (The space between the icon and the word is the word's own, so it opens with it: `--glass-gap`, else half an em.) */}
-          <span ref={text} className="block w-max ps-[var(--glass-gap,0.5em)] whitespace-nowrap">
+          <span
+            ref={text}
+            className={`block w-max ps-[var(--glass-gap,0.5em)] whitespace-nowrap transition-transform ${GLASS_REVEAL}`}
+            style={{ transform: `translateX(calc(-4px * (1 - ${open})))` }}
+          >
             {word}
           </span>
         </span>

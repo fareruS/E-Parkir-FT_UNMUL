@@ -13,7 +13,6 @@ import {
   GlassButtonGroup,
   GlassButtonGroupItem,
   GlassButtonGroupSeparator,
-  GlassCard,
 } from '@/components/liquid-glass'
 import { useApp } from '@/context/AppContext'
 import { getLotLayout } from '@/data/lotLayouts'
@@ -115,11 +114,7 @@ export function AreaDetailView({
 
       {/* Selected Slot Inspector */}
       {selectedSlot && (
-        <GlassCard
-          blur={6}
-          tint={0.88}
-          className="mt-6 flex items-center justify-between gap-3 rounded-[20px] border border-[var(--color-rule)] p-4 shadow-[var(--shadow-card)] sm:p-5"
-        >
+        <div className="mt-6 flex items-center justify-between gap-3 rounded-[20px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
           <div className="flex items-center gap-2.5">
             <div
               className={`flex h-9 w-9 items-center justify-center rounded-[10px] text-xs font-bold tnum ${
@@ -147,7 +142,7 @@ export function AreaDetailView({
               className="shrink-0 text-[var(--color-ok)]"
             />
           )}
-        </GlassCard>
+        </div>
       )}
 
       {/* Spatial Lot Layout if mapped */}

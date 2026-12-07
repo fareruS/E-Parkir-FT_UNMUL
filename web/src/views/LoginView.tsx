@@ -9,7 +9,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import {
   GlassActionButton,
   GlassButton,
-  GlassCard,
 } from '@/components/liquid-glass'
 import { useApp } from '@/context/AppContext'
 import { ApiHttpError } from '@/services/api'
@@ -102,11 +101,7 @@ export function LoginView({
           </p>
         </div>
 
-        <GlassCard
-          blur={6}
-          tint={0.86}
-          className="mt-9 rounded-[28px] border border-[var(--color-rule)] p-6 shadow-[var(--shadow-card)] sm:p-8"
-        >
+        <div className="mt-9 rounded-[28px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
           <form onSubmit={handleFormSubmit} noValidate className="flex flex-col gap-5">
             <div>
               <label
@@ -194,7 +189,7 @@ export function LoginView({
               Masuk Akun Demo (NIM 2509116041)
             </GlassButton>
           </form>
-        </GlassCard>
+        </div>
       </div>
 
       <footer className="mt-10 flex items-center justify-between gap-2 border-t border-[var(--color-rule-soft)] pt-5">
