@@ -1,4 +1,9 @@
-import type { AreaTrendProfile, ParkingArea, UserSession } from '@/types/parking'
+import type {
+  AreaTrendProfile,
+  ParkEyeDetectResponse,
+  ParkingArea,
+  UserSession,
+} from '@/types/parking'
 
 const DEFAULT_REMOTE_API_URL = 'https://vm-22-22-ubuntu.tail15a464.ts.net/api'
 
@@ -25,9 +30,13 @@ export class ApiHttpError extends Error {
   }
 }
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+async function request<T>(
+  path: string,
+  options?: RequestInit,
+  timeoutMs = 8000,
+): Promise<T> {
   const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), 8000)
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
 
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -73,14 +82,18 @@ export const eparkirApi = {
     })
   },
 
-  async fetchAreas(): Promise<{
+  async fetchAreas(refresh = false): Promise<{
     data: ParkingArea[]
     lastUpdated: string
   }> {
     const res = await request<{
       data: ParkingArea[]
       summary: { last_updated: string }
-    }>('/parking/areas')
+    }>(
+      refresh ? '/parking/areas?refresh=1' : '/parking/areas',
+      undefined,
+      refresh ? 22000 : 8000,
+    )
     return {
       data: res.data.map((area) => ({
         ...area,
@@ -88,6 +101,14 @@ export const eparkirApi = {
       })),
       lastUpdated: res.summary.last_updated,
     }
+  },
+
+  async detectCamera(cameraId: string): Promise<ParkEyeDetectResponse> {
+    return request<ParkEyeDetectResponse>(
+      `/cameras/${encodeURIComponent(cameraId)}/detect`,
+      undefined,
+      22000,
+    )
   },
 
   async fetchAreaDetail(slug: string): Promise<ParkingArea> {

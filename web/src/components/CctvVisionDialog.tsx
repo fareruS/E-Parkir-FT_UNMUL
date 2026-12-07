@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CctvCameraIcon, RefreshIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -9,97 +9,87 @@ import {
   GlassPopoverTitle,
   GlassPopoverTrigger,
 } from '@/components/liquid-glass/glass-popover'
-import type { ParkingArea } from '@/types/parking'
+import { eparkirApi } from '@/services/api'
+import type { ParkEyeDetectResponse, ParkingArea } from '@/types/parking'
 
-interface VisionBox {
-  code: string
-  occupied: boolean
-  confidence: number
-  x: number
-  y: number
-  w: number
-  h: number
+const DEFAULT_CAMERA_BY_AREA: Record<string, string> = {
+  'gedung-c-motor': 'unpak_04',
+  'gedung-c-mobil': 'unpak_02',
+  'gedung-d-motor': 'unpak_03',
+  'gedung-d-mobil': 'wiraraja_02',
+  'masjaya-motor': 'wiraraja_09',
+  'masjaya-mobil': 'wiraraja_04',
 }
 
-const MOTOR_PHOTO_DETECTIONS: readonly VisionBox[] = [
-  { code: 'A01', occupied: false, confidence: 98, x: 170, y: 196, w: 96, h: 52 },
-  { code: 'A02', occupied: true, confidence: 96, x: 274, y: 164, w: 54, h: 82 },
-  { code: 'A03', occupied: true, confidence: 95, x: 330, y: 166, w: 50, h: 80 },
-  { code: 'A04', occupied: true, confidence: 94, x: 438, y: 164, w: 50, h: 82 },
-  { code: 'A05', occupied: false, confidence: 99, x: 492, y: 196, w: 92, h: 52 },
-  { code: 'A06', occupied: true, confidence: 93, x: 608, y: 156, w: 54, h: 86 },
-  { code: 'B01', occupied: true, confidence: 97, x: 72, y: 276, w: 100, h: 146 },
-  { code: 'B02', occupied: true, confidence: 96, x: 214, y: 282, w: 88, h: 146 },
-  { code: 'B03', occupied: true, confidence: 98, x: 304, y: 284, w: 82, h: 148 },
-  { code: 'B04', occupied: false, confidence: 99, x: 392, y: 332, w: 178, h: 108 },
-  { code: 'B05', occupied: true, confidence: 95, x: 586, y: 272, w: 94, h: 164 },
-  { code: 'B06', occupied: true, confidence: 94, x: 722, y: 274, w: 98, h: 158 },
-  { code: 'B07', occupied: false, confidence: 97, x: 824, y: 330, w: 98, h: 104 },
-]
-
-export function CctvVisionPopover({ area }: { area: ParkingArea }) {
+export function CctvVisionPopover({
+  area,
+  onDetected,
+}: {
+  area: ParkingArea
+  onDetected?: () => void
+}) {
   const [open, setOpen] = useState(false)
   const [scanning, setScanning] = useState(false)
-  const [imageFailed, setImageFailed] = useState(false)
-  const [focusedSlotCode, setFocusedSlotCode] = useState<string | null>(null)
+  const [scanTick, setScanTick] = useState(0)
+  const [result, setResult] = useState<ParkEyeDetectResponse | null>(null)
+  const [error, setError] = useState('')
+  const [focusedIdx, setFocusedIdx] = useState<number | null>(null)
 
-  const customFeedUrl = (area as ParkingArea & { cctvAnnotatedUrl?: string })
-    .cctvAnnotatedUrl
-  const cctvImageUrl =
-    customFeedUrl ??
-    (area.vehicle === 'motor' ? `${import.meta.env.BASE_URL}cctv/motor-lot.jpg` : null)
+  const onDetectedRef = useRef(onDetected)
+  onDetectedRef.current = onDetected
 
-  const showingMotorPhoto = Boolean(
-    cctvImageUrl && area.vehicle === 'motor' && !customFeedUrl && !imageFailed,
-  )
+  const cameraId = area.cameraId ?? DEFAULT_CAMERA_BY_AREA[area.id] ?? 'unpak_04'
 
   useEffect(() => {
-    setImageFailed(false)
-  }, [cctvImageUrl])
+    setResult(null)
+    setError('')
+    setFocusedIdx(null)
+  }, [area.id, cameraId])
 
   useEffect(() => {
     if (!open) return
-    setFocusedSlotCode(null)
-    setScanning(false)
-  }, [open, area.id])
+    let active = true
+    setFocusedIdx(null)
+    setError('')
+    setScanning(true)
 
-  const slotDetections = useMemo<VisionBox[]>(() => {
-    const sample = area.slots.slice(0, 12)
-    return sample.map((slot, idx) => {
-      const topRow = idx < 6
-      const col = idx % 6
-      const x = topRow ? 112 + col * 124 : 56 + col * 144
-      const y = topRow ? 148 : 312
-      const w = topRow ? 112 : 130
-      const h = topRow ? 128 : 152
-      const confidence = 91 + ((idx * 7 + slot.code.charCodeAt(0)) % 9)
-      return {
-        code: slot.code,
-        occupied: slot.occupied,
-        confidence,
-        x,
-        y,
-        w,
-        h,
-      }
-    })
-  }, [area.slots])
+    eparkirApi
+      .detectCamera(cameraId)
+      .then((res) => {
+        if (!active) return
+        setResult(res)
+        onDetectedRef.current?.()
+      })
+      .catch((err: unknown) => {
+        if (!active) return
+        const msg =
+          err instanceof Error && err.message
+            ? err.message
+            : 'Gagal memuat frame CCTV dari server ParkEye.'
+        setError(msg)
+      })
+      .finally(() => {
+        if (active) setScanning(false)
+      })
 
-  const detections = showingMotorPhoto ? MOTOR_PHOTO_DETECTIONS : slotDetections
+    return () => {
+      active = false
+    }
+  }, [open, cameraId, scanTick])
 
-  const focusedBox = useMemo(
-    () => detections.find((d) => d.code === focusedSlotCode) ?? null,
-    [detections, focusedSlotCode],
+  const info = result?.info ?? null
+  const detections = info?.detections ?? []
+  const imgW = info?.image_size?.width || 1920
+  const imgH = info?.image_size?.height || 1080
+  const svgScale = Math.max(1, imgW / 960)
+
+  const focusedDet = useMemo(
+    () => (focusedIdx !== null ? detections[focusedIdx] ?? null : null),
+    [detections, focusedIdx],
   )
 
-  const handleRescan = () => {
-    setScanning(true)
-    window.setTimeout(() => setScanning(false), 350)
-  }
-
-  const occupiedCount = Math.max(0, area.totalSlots - area.availableSlots)
-  const vehicleLabel = area.vehicle === 'motor' ? 'Motor' : 'Mobil'
   const cleanName = area.shortName.replace(/\s*·\s*/g, ' ')
+  const counts = info?.counts ?? { motor: 0, mobil: 0 }
 
   return (
     <GlassPopover open={open} onOpenChange={setOpen} from="top">
@@ -124,184 +114,167 @@ export function CctvVisionPopover({ area }: { area: ParkingArea }) {
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
               <HugeiconsIcon icon={CctvCameraIcon} size={16} strokeWidth={2} />
             </span>
-            <GlassPopoverTitle className="truncate px-0! text-[15px] font-bold text-[var(--color-ink)]">
-              CCTV {cleanName}
-            </GlassPopoverTitle>
+            <div className="min-w-0">
+              <GlassPopoverTitle className="truncate px-0! text-[15px] font-bold text-[var(--color-ink)]">
+                CCTV {cleanName}
+              </GlassPopoverTitle>
+              <p className="tnum truncate text-[10px] font-medium text-[var(--color-ink-2)]">
+                Kamera: {cameraId} · {info?.model ?? 'YOLO11s'}
+              </p>
+            </div>
           </div>
           <StatusBadge status={area.status} />
         </div>
 
-        {/* 16:9 CCTV Frame + Annotated Bounding Boxes */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-[18px] border border-[var(--color-rule)] bg-[var(--color-paper-2)]">
-          <div
-            className={`h-full w-full transition-opacity duration-200 ease-[var(--ease-out)] ${
-              scanning ? 'animate-pulse opacity-60' : 'opacity-100'
-            }`}
-          >
-            {cctvImageUrl && !imageFailed ? (
+        {/* 16:9 Live CCTV Frame + Real ParkEye YOLO Bounding Boxes */}
+        <div className="relative aspect-video w-full overflow-hidden rounded-[18px] border border-[var(--color-rule)] bg-neutral-900">
+          {result?.image_b64 ? (
+            <div
+              className={`relative h-full w-full transition-opacity duration-200 ease-[var(--ease-out)] ${
+                scanning ? 'opacity-55' : 'opacity-100'
+              }`}
+            >
               <img
-                src={cctvImageUrl}
-                alt={`Tangkapan CCTV ${cleanName}`}
-                onError={() => setImageFailed(true)}
-                className="h-full w-full object-cover select-none"
+                src={`data:image/jpeg;base64,${result.image_b64}`}
+                alt={`Tangkapan live CCTV ${cleanName} (${cameraId})`}
+                className="h-full w-full object-contain select-none"
               />
-            ) : (
-              <svg
-                viewBox="0 0 960 540"
-                role="img"
-                aria-label={`Tampilan kamera overhead ${cleanName}`}
-                className="h-full w-full bg-neutral-800"
-              >
-                <rect x="0" y="0" width="960" height="540" fill="oklch(28% 0.012 240)" />
-                <rect x="44" y="106" width="872" height="386" rx="16" fill="oklch(34% 0.01 240)" />
-                <rect x="44" y="96" width="872" height="12" rx="4" fill="oklch(48% 0.03 145)" />
-                <line
-                  x1="48"
-                  y1="292"
-                  x2="912"
-                  y2="292"
-                  stroke="oklch(68% 0.01 240)"
-                  strokeWidth="2"
-                  strokeDasharray="12 10"
-                />
-                {slotDetections.map((bay) => (
-                  <g key={bay.code}>
-                    <rect
-                      x={bay.x + 2}
-                      y={bay.y + 2}
-                      width={bay.w - 4}
-                      height={bay.h - 4}
-                      rx="6"
-                      fill="oklch(30% 0.01 240)"
-                      stroke="oklch(82% 0.01 90)"
-                      strokeWidth="1.5"
-                      strokeOpacity="0.45"
-                    />
-                    {bay.occupied && (
-                      <g>
-                        <rect
-                          x={bay.x + 18}
-                          y={bay.y + 18}
-                          width={bay.w - 36}
-                          height={bay.h - 34}
-                          rx="14"
-                          fill="oklch(52% 0.025 245)"
-                          stroke="oklch(75% 0.02 245)"
-                          strokeWidth="1.5"
-                        />
-                        <rect
-                          x={bay.x + 26}
-                          y={bay.y + 34}
-                          width={bay.w - 52}
-                          height={(bay.h - 34) * 0.48}
-                          rx="8"
-                          fill="oklch(40% 0.025 245)"
-                        />
-                      </g>
-                    )}
-                  </g>
-                ))}
-              </svg>
-            )}
 
-            {detections.length > 0 && (
-              <svg
-                viewBox="0 0 960 540"
-                className="absolute inset-0 h-full w-full"
-                aria-label="Anotasi deteksi slot parkir"
-              >
-                {detections.map((box) => {
-                  const isFocused = focusedSlotCode === box.code
-                  const strokeColor = box.occupied
-                    ? 'var(--color-full)'
-                    : 'var(--color-ok)'
-                  const compact = box.w <= 88
-                  const labelText = compact
-                    ? `${box.code} ${box.confidence}%`
-                    : box.occupied
-                      ? `${box.code} · ${vehicleLabel} ${box.confidence}%`
-                      : `${box.code} · Kosong ${box.confidence}%`
-                  const pillWidth = compact ? Math.max(box.w, 66) : Math.min(box.w - 8, 124)
-                  const pillX = compact ? box.x : box.x + 4
-                  const pillY = compact ? Math.max(8, box.y - 22) : box.y + 4
+              {detections.length > 0 && (
+                <svg
+                  viewBox={`0 0 ${imgW} ${imgH}`}
+                  preserveAspectRatio="xMidYMid meet"
+                  className="absolute inset-0 h-full w-full"
+                  aria-label="Anotasi deteksi objek CCTV ParkEye"
+                >
+                  {detections.map((det, idx) => {
+                    const [x1, y1, x2, y2] = det.bbox
+                    const bw = Math.max(8, x2 - x1)
+                    const bh = Math.max(8, y2 - y1)
+                    const isFocused = focusedIdx === idx
+                    const isTargetClass = det.class === area.vehicle
+                    const strokeColor = isTargetClass
+                      ? 'var(--color-full)'
+                      : 'var(--color-accent)'
+                    const confPct = Math.round(det.confidence * 100)
+                    const labelCls =
+                      det.class === 'motor'
+                        ? 'Motor'
+                        : det.class === 'mobil'
+                          ? 'Mobil'
+                          : det.class
+                    const labelText = `${labelCls} ${confPct}%`
+                    const pillH = 20 * svgScale
+                    const pillW = Math.max(bw, 76 * svgScale)
+                    const pillX = Math.min(x1, imgW - pillW - 4 * svgScale)
+                    const pillY =
+                      y1 >= pillH + 6 * svgScale
+                        ? y1 - pillH - 2 * svgScale
+                        : y1 + 4 * svgScale
 
-                  return (
-                    <g
-                      key={box.code}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Slot ${box.code} ${box.occupied ? vehicleLabel : 'Kosong'} ${box.confidence}%`}
-                      onClick={() =>
-                        setFocusedSlotCode((prev) =>
-                          prev === box.code ? null : box.code,
-                        )
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          setFocusedSlotCode((prev) =>
-                            prev === box.code ? null : box.code,
-                          )
+                    return (
+                      <g
+                        key={`${idx}-${det.class}-${Math.round(x1)}`}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${labelCls} ${confPct}%`}
+                        onClick={() =>
+                          setFocusedIdx((prev) => (prev === idx ? null : idx))
                         }
-                      }}
-                      className="cursor-pointer outline-none"
-                    >
-                      <rect
-                        x={box.x}
-                        y={box.y}
-                        width={box.w}
-                        height={box.h}
-                        rx="8"
-                        fill={strokeColor}
-                        fillOpacity={isFocused ? 0.28 : box.occupied ? 0.16 : 0.14}
-                        stroke={strokeColor}
-                        strokeWidth={isFocused ? 3.2 : 2}
-                      />
-                      <rect
-                        x={pillX}
-                        y={pillY}
-                        width={pillWidth}
-                        height="19"
-                        rx="5"
-                        fill={strokeColor}
-                      />
-                      <text
-                        x={pillX + 6}
-                        y={pillY + 13}
-                        fill="oklch(98% 0.004 90)"
-                        fontSize="10"
-                        fontWeight="700"
-                        fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            setFocusedIdx((prev) => (prev === idx ? null : idx))
+                          }
+                        }}
+                        className="cursor-pointer outline-none"
                       >
-                        {labelText}
-                      </text>
-                    </g>
-                  )
-                })}
-              </svg>
-            )}
+                        <rect
+                          x={x1}
+                          y={y1}
+                          width={bw}
+                          height={bh}
+                          rx={6 * svgScale}
+                          fill={strokeColor}
+                          fillOpacity={isFocused ? 0.28 : 0.14}
+                          stroke={strokeColor}
+                          strokeWidth={(isFocused ? 3.2 : 2) * svgScale}
+                        />
+                        <rect
+                          x={pillX}
+                          y={pillY}
+                          width={pillW}
+                          height={pillH}
+                          rx={4 * svgScale}
+                          fill={strokeColor}
+                        />
+                        <text
+                          x={pillX + 6 * svgScale}
+                          y={pillY + 14 * svgScale}
+                          fill="oklch(98% 0.004 90)"
+                          fontSize={10.5 * svgScale}
+                          fontWeight="700"
+                          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                        >
+                          {labelText}
+                        </text>
+                      </g>
+                    )
+                  })}
+                </svg>
+              )}
 
-            {focusedBox && (
-              <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-neutral-950/75 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
+              {focusedDet && (
+                <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-neutral-950/80 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
+                  <span className="tnum">
+                    {focusedDet.class === 'motor' ? 'Motor' : 'Mobil'} ·{' '}
+                    {Math.round(focusedDet.confidence * 100)}%
+                  </span>
+                </div>
+              )}
+
+              <div className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-neutral-950/80 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
                 <span className="tnum">
-                  Slot {focusedBox.code} · {focusedBox.occupied ? vehicleLabel : 'Kosong'}
+                  {cameraId} · {counts.motor} motor · {counts.mobil} mobil ·{' '}
+                  {info?.inference_ms ?? 0} ms
                 </span>
               </div>
-            )}
-
-            <div className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-neutral-950/75 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
-              <span className="tnum">
-                {area.availableSlots} kosong · {occupiedCount} terisi
-              </span>
             </div>
-          </div>
+          ) : error && !scanning ? (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-5 text-center text-neutral-200">
+              <p className="text-xs font-semibold text-neutral-100">
+                Kamera {cameraId} gagal dimuat
+              </p>
+              <p className="max-w-[280px] text-[11px] text-neutral-400">
+                {error}
+              </p>
+            </div>
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-neutral-200">
+              <HugeiconsIcon
+                icon={RefreshIcon}
+                size={22}
+                className="animate-spin text-[var(--color-accent)]"
+              />
+              <p className="tnum text-xs font-medium">
+                Memindai {cameraId} dengan YOLO11s...
+              </p>
+            </div>
+          )}
+
+          {result?.image_b64 && scanning && (
+            <div className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full bg-neutral-950/80 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
+              <HugeiconsIcon icon={RefreshIcon} size={11} className="animate-spin" />
+              <span>Memindai ulang...</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             data-glass-pick=""
-            onClick={handleRescan}
+            onClick={() => setScanTick((n) => n + 1)}
             disabled={scanning}
             aria-label="Segarkan Frame CCTV"
             className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-current/8 px-4 text-xs font-semibold text-[var(--color-ink)] transition-colors duration-150 hover:bg-current/12 disabled:opacity-50"
@@ -312,7 +285,7 @@ export function CctvVisionPopover({ area }: { area: ParkingArea }) {
               strokeWidth={2}
               className={scanning ? 'animate-spin' : undefined}
             />
-            <span>Segarkan</span>
+            <span>{error ? 'Coba Lagi' : 'Segarkan'}</span>
           </button>
 
           <GlassPopoverClose

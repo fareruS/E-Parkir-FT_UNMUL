@@ -48,7 +48,7 @@ interface AppContextValue {
   prepareLogin: (nim: string, password: string) => Promise<UserSession>
   commitLogin: (session: UserSession) => void
   logout: () => Promise<void>
-  refreshAreas: () => Promise<void>
+  refreshAreas: (forceLiveSync?: boolean) => Promise<void>
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined)
@@ -140,11 +140,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     root.dataset.theme = isDark ? 'dark' : 'light'
   }, [isDark])
 
-  const refreshAreas = useCallback(async () => {
+  const refreshAreas = useCallback(async (forceLiveSync = false) => {
     const startedAt = Date.now()
     setSyncStatus('loading')
     try {
-      const res = await eparkirApi.fetchAreas()
+      const res = await eparkirApi.fetchAreas(forceLiveSync)
       const elapsed = Date.now() - startedAt
       if (elapsed < 300) await new Promise((r) => setTimeout(r, 300 - elapsed))
       if (res.data.length > 0) {

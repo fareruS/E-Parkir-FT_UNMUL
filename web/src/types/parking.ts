@@ -31,7 +31,33 @@ export interface ParkingArea {
   availableSlots: number
   totalSlots: number
   status: AreaStatus
+  cameraId?: string
+  detectedCounts?: { motor: number; mobil: number }
+  lastSyncedAt?: string
   slots: BlockSlot[]
+}
+
+export interface ParkEyeDetection {
+  class: 'motor' | 'mobil' | string
+  class_id: number
+  confidence: number
+  bbox: [number, number, number, number]
+}
+
+export interface ParkEyeDetectResponse {
+  camera_id: string
+  source: string
+  fallback_needed: boolean
+  image_b64: string
+  info: {
+    model: string
+    image_size: { width: number; height: number }
+    counts: { mobil: number; motor: number }
+    total: number
+    detections: ParkEyeDetection[]
+    inference_ms: number
+  } | null
+  timings_ms?: Record<string, number>
 }
 
 export interface HourlyTrendPoint {

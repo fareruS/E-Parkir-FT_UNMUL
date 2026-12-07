@@ -120,7 +120,7 @@ export const BerandaView = memo(function BerandaView({
             <GlassButtonGroupItem
               reveal="Segarkan"
               aria-label="Segarkan ketersediaan slot"
-              onClick={() => void refreshAreas()}
+              onClick={() => void refreshAreas(true)}
             >
               <HugeiconsIcon
                 icon={RefreshIcon}

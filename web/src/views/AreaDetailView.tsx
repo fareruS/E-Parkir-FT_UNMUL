@@ -28,11 +28,12 @@ export function AreaDetailView({
   onBack: () => void
   onOpenTrend: (areaId: string) => void
 }) {
-  const { areas } = useApp()
+  const { areas, refreshAreas } = useApp()
   const baseArea = areas.find((a) => a.id === areaId) ?? areas[0]
   const [detailArea, setDetailArea] = useState<ParkingArea | null>(null)
   const [selectedSlot, setSelectedSlot] = useState<BlockSlot | null>(null)
   const [loadingDetail, setLoadingDetail] = useState(true)
+  const [reloadTick, setReloadTick] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -58,7 +59,7 @@ export function AreaDetailView({
       active = false
       clearTimeout(timer)
     }
-  }, [baseArea.id])
+  }, [baseArea.id, reloadTick])
 
   const area = detailArea ?? baseArea
   const pct =
@@ -122,7 +123,13 @@ export function AreaDetailView({
             <span>Akses masuk: {area.entryLabel}</span>
           </p>
 
-          <CctvVisionPopover area={area} />
+          <CctvVisionPopover
+            area={area}
+            onDetected={() => {
+              setReloadTick((n) => n + 1)
+              void refreshAreas(false)
+            }}
+          />
         </div>
       </section>
 
@@ -159,7 +166,7 @@ export function AreaDetailView({
         </div>
       )}
 
-      {loadingDetail ? (
+      {loadingDetail && detailArea?.id !== baseArea.id ? (
         <AreaDetailSkeleton />
       ) : (
         <div className="mt-6">
