@@ -1396,3 +1396,13 @@ SELECT
     ROW_NUMBER() OVER (PARTITION BY t.id_area, t.hari_ke ORDER BY t.rata_persen_terisi ASC, t.jam ASC) AS peringkat_sepi
 FROM tren_jam_parkir t
 JOIN area_parkir a ON a.id_area = t.id_area;
+
+-- 8. Laporan Dukungan / Hubungi Admin
+CREATE TABLE IF NOT EXISTS laporan_dukungan (
+    id_laporan INT AUTO_INCREMENT PRIMARY KEY,
+    nim VARCHAR(15) NULL,
+    topik VARCHAR(120) NOT NULL,
+    pesan TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_laporan_created (created_at)
+) ENGINE=InnoDB;

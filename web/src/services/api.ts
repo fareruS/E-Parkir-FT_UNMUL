@@ -1,7 +1,21 @@
 import type { AreaTrendProfile, ParkingArea, UserSession } from '@/types/parking'
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api'
+const DEFAULT_REMOTE_API_URL = 'https://vm-22-22-ubuntu.tail15a464.ts.net/api'
+
+function resolveApiBaseUrl(): string {
+  const configured = import.meta.env.VITE_API_URL?.trim()
+  if (configured) return configured.replace(/\/+$/, '')
+
+  if (typeof window !== 'undefined') {
+    const { hostname } = window.location
+    if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
+      return '/api'
+    }
+  }
+  return DEFAULT_REMOTE_API_URL
+}
+
+const API_BASE_URL = resolveApiBaseUrl()
 
 export class ApiHttpError extends Error {
   status: number
@@ -13,7 +27,7 @@ export class ApiHttpError extends Error {
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), 4000)
+  const timeoutId = window.setTimeout(() => controller.abort(), 8000)
 
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -30,7 +44,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       const body = await response.json().catch(() => ({}))
       throw new ApiHttpError(
         response.status,
-        body?.message ?? `Request failed (${response.status})`,
+        body?.message ?? body?.detail ?? `Request failed (${response.status})`,
       )
     }
 
