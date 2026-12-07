@@ -139,50 +139,56 @@ export const BerandaView = memo(function BerandaView({
         <BerandaSkeleton />
       ) : (
         <>
-          {/* Rekomendasi Parkir Hero Card */}
+      {/* Rekomendasi Parkir Hero Card */}
       <section aria-label="Rekomendasi parkir terbaik" className="mt-5">
-        <article className="rounded-[26px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <article
+          className={`rounded-[26px] border p-5 shadow-[var(--shadow-card)] sm:p-6 ${
+            recommendedArea
+              ? 'border-[var(--color-accent-hover)] bg-[var(--color-accent)] text-[var(--color-accent-ink)]'
+              : 'border-[var(--color-rule)] bg-[var(--color-surface)]'
+          }`}
+        >
           {recommendedArea ? (
             <>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-accent)]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-accent-ink)]/85">
                   Rekomendasi Terbaik
                 </span>
                 <StatusBadge status={recommendedArea.status} />
               </div>
 
-              <h2 className="mt-2.5 text-xl font-extrabold tracking-[-0.02em] text-[var(--color-ink)] sm:text-2xl">
+              <h2 className="mt-2.5 text-xl font-extrabold tracking-[-0.02em] text-[var(--color-accent-ink)] sm:text-2xl">
                 {recommendedArea.shortName}
               </h2>
-              <p className="mt-0.5 text-xs text-[var(--color-ink-2)]">
+              <p className="mt-0.5 text-xs text-[var(--color-accent-ink)]/80">
                 {recommendedArea.entryLabel}
               </p>
 
               <div className="mt-5 flex items-baseline justify-between gap-3">
                 <div className="flex items-baseline gap-2.5">
-                  <span className="tnum text-[3.25rem] font-extrabold leading-none tracking-[-0.04em] text-[var(--color-ink)] sm:text-[3.75rem]">
+                  <span className="tnum text-[3.25rem] font-extrabold leading-none tracking-[-0.04em] text-[var(--color-accent-ink)] sm:text-[3.75rem]">
                     {recommendedArea.availableSlots}
                   </span>
-                  <span className="tnum text-sm font-medium text-[var(--color-ink-2)]">
+                  <span className="tnum text-sm font-medium text-[var(--color-accent-ink)]/80">
                     / {recommendedArea.totalSlots} slot kosong
                   </span>
                 </div>
-                <span className="tnum text-xs font-semibold text-[var(--color-ink-2)]">
+                <span className="tnum text-xs font-semibold text-[var(--color-accent-ink)]/85">
                   {recommendedPct}% luang
                 </span>
               </div>
 
               <div
                 aria-hidden="true"
-                className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--color-paper-2)]"
+                className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--color-accent-ink)]/22"
               >
                 <div
-                  className="h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-300 ease-[var(--ease-out)]"
+                  className="h-full rounded-full bg-[var(--color-accent-ink)] transition-[width] duration-300 ease-[var(--ease-out)]"
                   style={{ width: `${recommendedPct}%` }}
                 />
               </div>
 
-              <p className="tnum mt-3 text-[11px] text-[var(--color-ink-2)]">
+              <p className="tnum mt-3 text-[11px] text-[var(--color-accent-ink)]/75">
                 Pembaruan {lastUpdated}
               </p>
 
@@ -190,14 +196,14 @@ export const BerandaView = memo(function BerandaView({
                 <button
                   type="button"
                   onClick={() => onOpenMap(recommendedArea.id)}
-                  className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center rounded-full border border-[var(--color-rule)] bg-[var(--color-paper)] px-4 text-xs font-semibold text-[var(--color-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)]"
+                  className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center rounded-full border border-[var(--color-accent-ink)]/30 bg-[var(--color-accent-ink)]/12 px-4 text-xs font-semibold text-[var(--color-accent-ink)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-accent-ink)]/20"
                 >
                   Lihat di Peta
                 </button>
                 <button
                   type="button"
                   onClick={() => onSelectArea(recommendedArea.id)}
-                  className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--color-accent)] px-4 text-xs font-bold text-[var(--color-accent-ink)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
+                  className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--color-accent-ink)] px-4 text-xs font-bold text-[var(--color-accent)] transition-opacity duration-200 ease-[var(--ease-out)] hover:opacity-90"
                 >
                   <span>Detail Slot</span>
                   <HugeiconsIcon
