@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import {
   ArrowLeft01Icon,
+  CctvCameraIcon,
   ChartBarLineIcon,
   CheckmarkCircle02Icon,
   Location01Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { CctvVisionDialog } from '@/components/CctvVisionDialog'
 import { LotMapView } from '@/components/LotMapView'
 import { AreaDetailSkeleton } from '@/components/Skeleton'
 import { SlotGridView } from '@/components/SlotGridView'
@@ -29,11 +31,12 @@ export function AreaDetailView({
   onBack: () => void
   onOpenTrend: (areaId: string) => void
 }) {
-  const { areas } = useApp()
+  const { areas, lastUpdated } = useApp()
   const baseArea = areas.find((a) => a.id === areaId) ?? areas[0]
   const [detailArea, setDetailArea] = useState<ParkingArea | null>(null)
   const [selectedSlot, setSelectedSlot] = useState<BlockSlot | null>(null)
   const [loadingDetail, setLoadingDetail] = useState(true)
+  const [cctvOpen, setCctvOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -89,6 +92,15 @@ export function AreaDetailView({
           >
             <HugeiconsIcon icon={ChartBarLineIcon} size={16} strokeWidth={2} />
           </GlassButtonGroupItem>
+          <GlassButtonGroupSeparator />
+          <GlassButtonGroupItem
+            reveal="CCTV"
+            aria-label="Lihat CCTV Computer Vision"
+            onClick={() => setCctvOpen(true)}
+            className="text-[var(--color-ink)]"
+          >
+            <HugeiconsIcon icon={CctvCameraIcon} size={16} strokeWidth={2} />
+          </GlassButtonGroupItem>
         </GlassButtonGroup>
 
         <StatusBadge status={area.status} />
@@ -114,14 +126,30 @@ export function AreaDetailView({
           </div>
         </div>
 
-        <p className="mt-3.5 inline-flex items-center gap-1.5 text-xs text-[var(--color-ink-2)]">
-          <HugeiconsIcon
-            icon={Location01Icon}
-            size={14}
-            className="text-[var(--color-accent)]"
-          />
-          <span>Akses masuk: {area.entryLabel}</span>
-        </p>
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+          <p className="inline-flex items-center gap-1.5 text-xs text-[var(--color-ink-2)]">
+            <HugeiconsIcon
+              icon={Location01Icon}
+              size={14}
+              className="text-[var(--color-accent)]"
+            />
+            <span>Akses masuk: {area.entryLabel}</span>
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setCctvOpen(true)}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)] px-3.5 text-xs font-semibold text-[var(--color-ink)] shadow-[var(--shadow-card)] transition-colors duration-200 ease-[var(--ease-out)] hover:bg-[var(--color-paper-2)]"
+          >
+            <HugeiconsIcon
+              icon={CctvCameraIcon}
+              size={15}
+              strokeWidth={2}
+              className="text-[var(--color-accent)]"
+            />
+            <span>Lihat CCTV (CV)</span>
+          </button>
+        </div>
       </section>
 
       {/* Selected Slot Inspector */}
@@ -183,6 +211,12 @@ export function AreaDetailView({
           </div>
         </>
       )}
+      <CctvVisionDialog
+        open={cctvOpen}
+        onOpenChange={setCctvOpen}
+        area={area}
+        lastUpdated={lastUpdated}
+      />
     </div>
   )
 }
