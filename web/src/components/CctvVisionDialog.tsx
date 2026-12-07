@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CctvCameraIcon, RefreshIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { SkeletonBlock } from '@/components/Skeleton'
 import { StatusBadge } from '@/components/StatusBadge'
 import {
   GlassPopover,
@@ -61,9 +60,7 @@ export function CctvVisionPopover({ area }: { area: ParkingArea }) {
   useEffect(() => {
     if (!open) return
     setFocusedSlotCode(null)
-    setScanning(true)
-    const timer = window.setTimeout(() => setScanning(false), 300)
-    return () => window.clearTimeout(timer)
+    setScanning(false)
   }, [open, area.id])
 
   const slotDetections = useMemo<VisionBox[]>(() => {
@@ -97,7 +94,7 @@ export function CctvVisionPopover({ area }: { area: ParkingArea }) {
 
   const handleRescan = () => {
     setScanning(true)
-    window.setTimeout(() => setScanning(false), 300)
+    window.setTimeout(() => setScanning(false), 350)
   }
 
   const occupiedCount = Math.max(0, area.totalSlots - area.availableSlots)
@@ -135,181 +132,169 @@ export function CctvVisionPopover({ area }: { area: ParkingArea }) {
         </div>
 
         {/* 16:9 CCTV Frame + Annotated Bounding Boxes */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-[18px] border border-[var(--color-rule)] bg-neutral-900">
-          {scanning ? (
-            <div
-              aria-busy="true"
-              className="flex h-full w-full flex-col items-center justify-center gap-3 p-6"
-            >
-              <SkeletonBlock className="h-32 w-5/6 rounded-[14px] opacity-40" />
-              <div className="flex w-5/6 items-center justify-between gap-3">
-                <SkeletonBlock className="h-3.5 w-32 opacity-40" />
-                <SkeletonBlock className="h-3.5 w-20 opacity-40" />
-              </div>
-              <p className="text-[11px] font-medium text-neutral-300">
-                Memindai frame CCTV...
-              </p>
-            </div>
-          ) : (
-            <>
-              {cctvImageUrl && !imageFailed ? (
-                <img
-                  src={cctvImageUrl}
-                  alt={`Tangkapan CCTV ${cleanName}`}
-                  onError={() => setImageFailed(true)}
-                  className="h-full w-full object-cover select-none"
+        <div className="relative aspect-video w-full overflow-hidden rounded-[18px] border border-[var(--color-rule)] bg-[var(--color-paper-2)]">
+          <div
+            className={`h-full w-full transition-opacity duration-200 ease-[var(--ease-out)] ${
+              scanning ? 'animate-pulse opacity-60' : 'opacity-100'
+            }`}
+          >
+            {cctvImageUrl && !imageFailed ? (
+              <img
+                src={cctvImageUrl}
+                alt={`Tangkapan CCTV ${cleanName}`}
+                onError={() => setImageFailed(true)}
+                className="h-full w-full object-cover select-none"
+              />
+            ) : (
+              <svg
+                viewBox="0 0 960 540"
+                role="img"
+                aria-label={`Tampilan kamera overhead ${cleanName}`}
+                className="h-full w-full bg-neutral-800"
+              >
+                <rect x="0" y="0" width="960" height="540" fill="oklch(28% 0.012 240)" />
+                <rect x="44" y="106" width="872" height="386" rx="16" fill="oklch(34% 0.01 240)" />
+                <rect x="44" y="96" width="872" height="12" rx="4" fill="oklch(48% 0.03 145)" />
+                <line
+                  x1="48"
+                  y1="292"
+                  x2="912"
+                  y2="292"
+                  stroke="oklch(68% 0.01 240)"
+                  strokeWidth="2"
+                  strokeDasharray="12 10"
                 />
-              ) : (
-                <svg
-                  viewBox="0 0 960 540"
-                  role="img"
-                  aria-label={`Tampilan kamera overhead ${cleanName}`}
-                  className="h-full w-full bg-neutral-800"
-                >
-                  <rect x="0" y="0" width="960" height="540" fill="oklch(28% 0.012 240)" />
-                  <rect x="44" y="106" width="872" height="386" rx="16" fill="oklch(34% 0.01 240)" />
-                  <rect x="44" y="96" width="872" height="12" rx="4" fill="oklch(48% 0.03 145)" />
-                  <line
-                    x1="48"
-                    y1="292"
-                    x2="912"
-                    y2="292"
-                    stroke="oklch(68% 0.01 240)"
-                    strokeWidth="2"
-                    strokeDasharray="12 10"
-                  />
-                  {slotDetections.map((bay) => (
-                    <g key={bay.code}>
-                      <rect
-                        x={bay.x + 2}
-                        y={bay.y + 2}
-                        width={bay.w - 4}
-                        height={bay.h - 4}
-                        rx="6"
-                        fill="oklch(30% 0.01 240)"
-                        stroke="oklch(82% 0.01 90)"
-                        strokeWidth="1.5"
-                        strokeOpacity="0.45"
-                      />
-                      {bay.occupied && (
-                        <g>
-                          <rect
-                            x={bay.x + 18}
-                            y={bay.y + 18}
-                            width={bay.w - 36}
-                            height={bay.h - 34}
-                            rx="14"
-                            fill="oklch(52% 0.025 245)"
-                            stroke="oklch(75% 0.02 245)"
-                            strokeWidth="1.5"
-                          />
-                          <rect
-                            x={bay.x + 26}
-                            y={bay.y + 34}
-                            width={bay.w - 52}
-                            height={(bay.h - 34) * 0.48}
-                            rx="8"
-                            fill="oklch(40% 0.025 245)"
-                          />
-                        </g>
-                      )}
-                    </g>
-                  ))}
-                </svg>
-              )}
+                {slotDetections.map((bay) => (
+                  <g key={bay.code}>
+                    <rect
+                      x={bay.x + 2}
+                      y={bay.y + 2}
+                      width={bay.w - 4}
+                      height={bay.h - 4}
+                      rx="6"
+                      fill="oklch(30% 0.01 240)"
+                      stroke="oklch(82% 0.01 90)"
+                      strokeWidth="1.5"
+                      strokeOpacity="0.45"
+                    />
+                    {bay.occupied && (
+                      <g>
+                        <rect
+                          x={bay.x + 18}
+                          y={bay.y + 18}
+                          width={bay.w - 36}
+                          height={bay.h - 34}
+                          rx="14"
+                          fill="oklch(52% 0.025 245)"
+                          stroke="oklch(75% 0.02 245)"
+                          strokeWidth="1.5"
+                        />
+                        <rect
+                          x={bay.x + 26}
+                          y={bay.y + 34}
+                          width={bay.w - 52}
+                          height={(bay.h - 34) * 0.48}
+                          rx="8"
+                          fill="oklch(40% 0.025 245)"
+                        />
+                      </g>
+                    )}
+                  </g>
+                ))}
+              </svg>
+            )}
 
-              {detections.length > 0 && (
-                <svg
-                  viewBox="0 0 960 540"
-                  className="absolute inset-0 h-full w-full"
-                  aria-label="Anotasi deteksi slot parkir"
-                >
-                  {detections.map((box) => {
-                    const isFocused = focusedSlotCode === box.code
-                    const strokeColor = box.occupied
-                      ? 'var(--color-full)'
-                      : 'var(--color-ok)'
-                    const compact = box.w <= 88
-                    const labelText = compact
-                      ? `${box.code} ${box.confidence}%`
-                      : box.occupied
-                        ? `${box.code} · ${vehicleLabel} ${box.confidence}%`
-                        : `${box.code} · Kosong ${box.confidence}%`
-                    const pillWidth = compact ? Math.max(box.w, 66) : Math.min(box.w - 8, 124)
-                    const pillX = compact ? box.x : box.x + 4
-                    const pillY = compact ? Math.max(8, box.y - 22) : box.y + 4
+            {detections.length > 0 && (
+              <svg
+                viewBox="0 0 960 540"
+                className="absolute inset-0 h-full w-full"
+                aria-label="Anotasi deteksi slot parkir"
+              >
+                {detections.map((box) => {
+                  const isFocused = focusedSlotCode === box.code
+                  const strokeColor = box.occupied
+                    ? 'var(--color-full)'
+                    : 'var(--color-ok)'
+                  const compact = box.w <= 88
+                  const labelText = compact
+                    ? `${box.code} ${box.confidence}%`
+                    : box.occupied
+                      ? `${box.code} · ${vehicleLabel} ${box.confidence}%`
+                      : `${box.code} · Kosong ${box.confidence}%`
+                  const pillWidth = compact ? Math.max(box.w, 66) : Math.min(box.w - 8, 124)
+                  const pillX = compact ? box.x : box.x + 4
+                  const pillY = compact ? Math.max(8, box.y - 22) : box.y + 4
 
-                    return (
-                      <g
-                        key={box.code}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Slot ${box.code} ${box.occupied ? vehicleLabel : 'Kosong'} ${box.confidence}%`}
-                        onClick={() =>
+                  return (
+                    <g
+                      key={box.code}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Slot ${box.code} ${box.occupied ? vehicleLabel : 'Kosong'} ${box.confidence}%`}
+                      onClick={() =>
+                        setFocusedSlotCode((prev) =>
+                          prev === box.code ? null : box.code,
+                        )
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
                           setFocusedSlotCode((prev) =>
                             prev === box.code ? null : box.code,
                           )
                         }
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            setFocusedSlotCode((prev) =>
-                              prev === box.code ? null : box.code,
-                            )
-                          }
-                        }}
-                        className="cursor-pointer outline-none"
+                      }}
+                      className="cursor-pointer outline-none"
+                    >
+                      <rect
+                        x={box.x}
+                        y={box.y}
+                        width={box.w}
+                        height={box.h}
+                        rx="8"
+                        fill={strokeColor}
+                        fillOpacity={isFocused ? 0.28 : box.occupied ? 0.16 : 0.14}
+                        stroke={strokeColor}
+                        strokeWidth={isFocused ? 3.2 : 2}
+                      />
+                      <rect
+                        x={pillX}
+                        y={pillY}
+                        width={pillWidth}
+                        height="19"
+                        rx="5"
+                        fill={strokeColor}
+                      />
+                      <text
+                        x={pillX + 6}
+                        y={pillY + 13}
+                        fill="oklch(98% 0.004 90)"
+                        fontSize="10"
+                        fontWeight="700"
+                        fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
                       >
-                        <rect
-                          x={box.x}
-                          y={box.y}
-                          width={box.w}
-                          height={box.h}
-                          rx="8"
-                          fill={strokeColor}
-                          fillOpacity={isFocused ? 0.28 : box.occupied ? 0.16 : 0.14}
-                          stroke={strokeColor}
-                          strokeWidth={isFocused ? 3.2 : 2}
-                        />
-                        <rect
-                          x={pillX}
-                          y={pillY}
-                          width={pillWidth}
-                          height="19"
-                          rx="5"
-                          fill={strokeColor}
-                        />
-                        <text
-                          x={pillX + 6}
-                          y={pillY + 13}
-                          fill="oklch(98% 0.004 90)"
-                          fontSize="10"
-                          fontWeight="700"
-                          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-                        >
-                          {labelText}
-                        </text>
-                      </g>
-                    )
-                  })}
-                </svg>
-              )}
+                        {labelText}
+                      </text>
+                    </g>
+                  )
+                })}
+              </svg>
+            )}
 
-              {focusedBox && (
-                <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-neutral-950/75 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
-                  <span className="tnum">
-                    Slot {focusedBox.code} · {focusedBox.occupied ? vehicleLabel : 'Kosong'}
-                  </span>
-                </div>
-              )}
-
-              <div className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-neutral-950/75 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
+            {focusedBox && (
+              <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-neutral-950/75 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
                 <span className="tnum">
-                  {area.availableSlots} kosong · {occupiedCount} terisi
+                  Slot {focusedBox.code} · {focusedBox.occupied ? vehicleLabel : 'Kosong'}
                 </span>
               </div>
-            </>
-          )}
+            )}
+
+            <div className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-neutral-950/75 px-2.5 py-1 text-[10px] font-semibold text-neutral-100">
+              <span className="tnum">
+                {area.availableSlots} kosong · {occupiedCount} terisi
+              </span>
+            </div>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

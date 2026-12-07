@@ -43,6 +43,8 @@ interface AppContextValue {
   setThemeMode: (mode: ThemeMode) => void
   setMapMode: (mode: MapMode) => void
   login: (nim: string, password: string) => Promise<void>
+  prepareLogin: (nim: string, password: string) => Promise<UserSession>
+  commitLogin: (session: UserSession) => void
   logout: () => Promise<void>
   refreshAreas: () => Promise<void>
 }
@@ -179,7 +181,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [])
 
-  const login = useCallback(async (nim: string, password: string) => {
+  const prepareLogin = useCallback(async (nim: string, password: string) => {
     let session: UserSession
     try {
       session = await eparkirApi.loginAis(nim, password)
@@ -197,11 +199,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
         faculty: resolveProdiFaculty(nim),
       }
     }
+    return session
+  }, [])
+
+  const commitLogin = useCallback((session: UserSession) => {
     setUser(session)
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify(session))
     } catch {}
   }, [])
+
+  const login = useCallback(
+    async (nim: string, password: string) => {
+      const session = await prepareLogin(nim, password)
+      commitLogin(session)
+    },
+    [prepareLogin, commitLogin],
+  )
 
   const logout = useCallback(async () => {
     try {
@@ -231,6 +245,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setThemeMode,
       setMapMode,
       login,
+      prepareLogin,
+      commitLogin,
       logout,
       refreshAreas,
     }),
@@ -249,6 +265,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setThemeMode,
       setMapMode,
       login,
+      prepareLogin,
+      commitLogin,
       logout,
       refreshAreas,
     ],
