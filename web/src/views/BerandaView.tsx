@@ -52,13 +52,6 @@ export const BerandaView = memo(function BerandaView({
     [filteredAreas],
   )
 
-  const syncLabel =
-    syncStatus === 'live'
-      ? 'Live API'
-      : syncStatus === 'loading'
-        ? 'Menyegarkan...'
-        : 'Data tersimpan'
-
   return (
     <div className="px-5 pt-8 pb-36 sm:px-8 sm:pt-12">
       <header className="flex items-start justify-between gap-3">
@@ -96,26 +89,12 @@ export const BerandaView = memo(function BerandaView({
         aria-label="Ringkasan kapasitas parkir"
         className="mt-8 border-b border-[var(--color-rule-soft)] pb-8"
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <div className="flex items-baseline gap-3">
-            <span className="tnum text-[3.75rem] font-extrabold leading-none tracking-[-0.04em] text-[var(--color-ink)] sm:text-[4.25rem]">
-              {summary.available}
-            </span>
-            <span className="tnum text-sm font-medium text-[var(--color-ink-2)]">
-              / {summary.total} slot
-            </span>
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--color-ink-2)] whitespace-nowrap">
-            <span
-              aria-hidden="true"
-              className={`h-1.5 w-1.5 rounded-full ${
-                syncStatus === 'live'
-                  ? 'bg-[var(--color-ok)]'
-                  : 'bg-[var(--color-accent)]'
-              }`}
-            />
-            {syncLabel}
+        <div className="flex items-baseline gap-3">
+          <span className="tnum text-[3.75rem] font-extrabold leading-none tracking-[-0.04em] text-[var(--color-ink)] sm:text-[4.25rem]">
+            {summary.available}
+          </span>
+          <span className="tnum text-sm font-medium text-[var(--color-ink-2)]">
+            / {summary.total} slot
           </span>
         </div>
 
