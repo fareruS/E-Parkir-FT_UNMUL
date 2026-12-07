@@ -33,7 +33,7 @@ const TentangView = lazy(() =>
 const TAB_ORDER: readonly NavTab[] = ['beranda', 'peta', 'tren', 'akun']
 
 export function App() {
-  const { user, setSelectedMapAreaId, setSelectedTrendAreaId } = useApp()
+  const { user, justUnlocked, setSelectedMapAreaId, setSelectedTrendAreaId } = useApp()
 
   const [activeTab, setActiveTab] = useState<NavTab>('beranda')
   const [slideDir, setSlideDir] = useState<'left' | 'right' | 'none'>('none')
@@ -99,7 +99,11 @@ export function App() {
   const showingOverlayRoute = Boolean(detailAreaId || settingsSubPage)
 
   return (
-    <div className="relative min-h-[100dvh] w-full bg-[var(--color-paper)]">
+    <div
+      className={`relative min-h-[100dvh] w-full bg-[var(--color-paper)] ${
+        justUnlocked ? 'ios-unlock-enter' : ''
+      }`}
+    >
       <GlassToaster side="top" align="center" maxVisible={2} gather={false} />
       <DesktopNoticeDialog />
 

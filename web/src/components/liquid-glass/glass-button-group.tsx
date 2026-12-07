@@ -50,7 +50,7 @@ import {
 } from 'react'
 
 import { clamp, getGlassEngine, stepSpring, type GlassTempo, type Spring } from './engine'
-import { GlassLayer, GlassReveal, GlassSwap, type GlassMaterial } from './glass-layer'
+import { GlassLayer, GlassReveal, GlassSwap, type GlassLayerProps, type GlassMaterial } from './glass-layer'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
 
 export type GlassButtonGroupSize = 'sm' | 'md' | 'lg'
@@ -66,6 +66,12 @@ export type GlassButtonGroupProps = {
   material?: GlassMaterial
   /** Clear glass: how much tint covers the backdrop (0–1). */
   tint?: number
+  /** Clear glass: repaint the backdrop every frame (for animated content or maps behind the glass). */
+  live?: boolean
+  /** Clear glass: CSS selector of the ancestor whose content is refracted (default: the page). */
+  backdrop?: string
+  /** Reserve extra snapshot room beside/around the glass when it morphs width dynamically. */
+  slack?: GlassLayerProps['slack']
   /** Stops every item from being used. They stay reachable with the arrow keys, so the group keeps its tab stop. */
   disabled?: boolean
   /** Whether the arrow keys wrap from the last item to the first (default true). Set on the outermost group. */
@@ -163,6 +169,9 @@ export function GlassButtonGroup({
   size = 'md',
   material = 'tinted',
   tint,
+  live,
+  backdrop,
+  slack,
   disabled,
   loop,
   tempo,
@@ -205,7 +214,9 @@ export function GlassButtonGroup({
         <GlassLayer
           material={material}
           tint={tint}
-          slack={hasReveal ? { x: 160, fixedWidth: true } : undefined}
+          live={live}
+          backdrop={backdrop}
+          slack={slack ?? (hasReveal ? { x: 160, fixedWidth: true } : undefined)}
           optics={vertical ? STACKED : undefined}
         />
       )}

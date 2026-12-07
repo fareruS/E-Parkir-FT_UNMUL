@@ -72,6 +72,18 @@ const STATUS_COLORS = {
 
 const yieldFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
+// Match exact 2D orthographic top-down extent (cx=6, cz=-2, 148m x 132m, FOV=48deg)
+function getMatchedOverheadPose(aspect = 1) {
+  const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(24));
+  const distV = 66 / tanHalfFov;
+  const distH = 74 / (tanHalfFov * Math.max(0.25, aspect));
+  const heightY = Math.max(distV, distH);
+  return {
+    pos: [6, heightY, 2.5],
+    target: [6, 0, -2],
+  };
+}
+
 function disposeObject3D(root) {
   root.traverse((obj) => {
     if (obj.geometry) obj.geometry.dispose();
@@ -90,6 +102,7 @@ function disposeObject3D(root) {
 export function createCampus3DScene(container, options = {}) {
   let disposed = false;
   let rafId = 0;
+  let resizeRafId = 0;
   let pendingFrames = 0;
   let camAnim = null;
   let parking = null;
@@ -104,6 +117,7 @@ export function createCampus3DScene(container, options = {}) {
   try {
     renderer = new THREE.WebGLRenderer({
       antialias: true,
+      preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
   } catch (err) {
@@ -129,16 +143,19 @@ export function createCampus3DScene(container, options = {}) {
   const fog = new THREE.FogExp2(LIGHTING_PRESETS.day.fogColor, LIGHTING_PRESETS.day.fogDensity);
   scene.fog = fog;
 
-  const camera = new THREE.PerspectiveCamera(48, lastW / lastH, 0.5, 650);
-  camera.position.set(...CAMERA_PRESETS.overview.pos);
+  const camera = new THREE.PerspectiveCamera(48, lastW / lastH, 0.5, 1200);
+  const startPose = options.startFromTopDown
+    ? getMatchedOverheadPose(lastW / lastH)
+    : CAMERA_PRESETS.overview;
+  camera.position.set(...startPose.pos);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
   controls.maxPolarAngle = Math.PI * 0.475;
   controls.minDistance = 16;
-  controls.maxDistance = 210;
-  controls.target.set(...CAMERA_PRESETS.overview.target);
+  controls.maxDistance = options.startFromTopDown ? 420 : 210;
+  controls.target.set(...startPose.target);
   controls.update();
 
   const lastCamPos = camera.position.clone();
@@ -155,11 +172,19 @@ export function createCampus3DScene(container, options = {}) {
     lastFrame = now;
 
     if (camAnim) {
-      camAnim.progress = Math.min(1, camAnim.progress + dt * 1.45);
-      const eased = 1 - Math.pow(1 - camAnim.progress, 3);
+      camAnim.progress = Math.min(1, camAnim.progress + dt * camAnim.speed);
+      const t = camAnim.progress;
+      const eased = camAnim.smoothDrop
+        ? t < 0.5
+          ? 4 * t * t * t
+          : 1 - Math.pow(-2 * t + 2, 3) / 2
+        : 1 - Math.pow(1 - t, 3);
       camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, eased);
       controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, eased);
-      if (camAnim.progress >= 1) camAnim = null;
+      if (camAnim.progress >= 1) {
+        if (camAnim.smoothDrop) controls.maxDistance = 210;
+        camAnim = null;
+      }
     }
 
     controls.update();
@@ -284,7 +309,7 @@ export function createCampus3DScene(container, options = {}) {
     requestRender(4);
   }
 
-  function flyTo(pos, target) {
+  function flyTo(pos, target, flyOpts = {}) {
     if (disposed) return;
     camAnim = {
       startPos: camera.position.clone(),
@@ -292,6 +317,8 @@ export function createCampus3DScene(container, options = {}) {
       startTarget: controls.target.clone(),
       endTarget: new THREE.Vector3(...target),
       progress: 0,
+      speed: flyOpts.speed ?? 1.45,
+      smoothDrop: Boolean(flyOpts.smoothDrop),
     };
     requestRender(8);
   }
@@ -385,10 +412,15 @@ export function createCampus3DScene(container, options = {}) {
     if (w === lastW && h === lastH) return;
     lastW = w;
     lastH = h;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
-    requestRender(3);
+    if (resizeRafId) cancelAnimationFrame(resizeRafId);
+    resizeRafId = requestAnimationFrame(() => {
+      resizeRafId = 0;
+      if (disposed) return;
+      camera.aspect = lastW / lastH;
+      camera.updateProjectionMatrix();
+      renderer.setSize(lastW, lastH, false);
+      requestRender(3);
+    });
   });
   resizeObserver.observe(container);
 
@@ -444,7 +476,13 @@ export function createCampus3DScene(container, options = {}) {
 
       applyLighting(options.initialLighting ?? 'day');
       applyAreaSync();
-      if (pendingFlyAreaId) {
+
+      if (options.startFromTopDown) {
+        const matched = getMatchedOverheadPose(lastW / lastH);
+        camera.position.set(...matched.pos);
+        controls.target.set(...matched.target);
+        controls.update();
+      } else if (pendingFlyAreaId) {
         flyToArea(pendingFlyAreaId);
         pendingFlyAreaId = null;
       }
@@ -460,6 +498,13 @@ export function createCampus3DScene(container, options = {}) {
       renderer.render(scene, camera);
       requestRender(2);
       options.onReady?.();
+
+      if (options.startFromTopDown) {
+        flyTo(CAMERA_PRESETS.overview.pos, CAMERA_PRESETS.overview.target, {
+          speed: 0.92,
+          smoothDrop: true,
+        });
+      }
     } catch (err) {
       if (!disposed) options.onError?.(err);
     }
@@ -505,7 +550,9 @@ export function createCampus3DScene(container, options = {}) {
       if (disposed) return;
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
+      if (resizeRafId) cancelAnimationFrame(resizeRafId);
       rafId = 0;
+      resizeRafId = 0;
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);

@@ -35,6 +35,7 @@ export const CampusMap3D = memo(function CampusMap3D({
   onSelectArea,
   vehicleFilter,
   isExpanded = false,
+  enterFromTopDown = false,
   bottomControlClass = 'bottom-3',
 }: {
   areas: ParkingArea[]
@@ -42,6 +43,7 @@ export const CampusMap3D = memo(function CampusMap3D({
   onSelectArea: (areaId: string) => void
   vehicleFilter: VehicleFilter
   isExpanded?: boolean
+  enterFromTopDown?: boolean
   bottomControlClass?: string
 }) {
   const { isDark } = useApp()
@@ -72,6 +74,7 @@ export const CampusMap3D = memo(function CampusMap3D({
       initialSelectedAreaId: selectedAreaId,
       initialVehicleFilter: vehicleFilter,
       initialLighting: lighting,
+      startFromTopDown: enterFromTopDown,
       onSelectArea: (areaId) => {
         from3DClickRef.current = true
         onSelectRef.current(areaId)
@@ -98,14 +101,20 @@ export const CampusMap3D = memo(function CampusMap3D({
     controllerRef.current?.syncAreas(areas, selectedAreaId, vehicleFilter)
   }, [areas, selectedAreaId, vehicleFilter])
 
+  const isFirstSelection = useRef(true)
+
   useEffect(() => {
+    if (isFirstSelection.current) {
+      isFirstSelection.current = false
+      if (enterFromTopDown) return
+    }
     if (from3DClickRef.current) {
       from3DClickRef.current = false
       return
     }
     setActivePreset(null)
     controllerRef.current?.flyToArea(selectedAreaId)
-  }, [selectedAreaId])
+  }, [selectedAreaId, enterFromTopDown])
 
   const handleToggleLighting = () => {
     const next: LightingMode = lighting === 'day' ? 'sunset' : 'day'
@@ -124,40 +133,66 @@ export const CampusMap3D = memo(function CampusMap3D({
   }
 
   const base = import.meta.env.BASE_URL || '/'
-  const posterSrc = `${base}maps/campus-3d-poster-${lighting === 'sunset' ? 'sunset' : 'day'}.webp`
+  const toneKey = lighting === 'sunset' ? 'sunset' : 'day'
+  const previewSrc = `${base}maps/campus-${enterFromTopDown ? 'topdown' : '3d-poster'}-${toneKey}.webp`
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[var(--color-map-ground)]">
-      {/* Instant 0ms 3D poster preview masked behind WebGL until scene warmup completes */}
+    <div
+      data-map-backdrop=""
+      className="relative h-full w-full overflow-hidden bg-[var(--color-map-ground)]"
+    >
+      {/* Instant matched preview: top-down 2D render when transitioning from 2D, else 3D poster */}
       {!failed && (
-        <img
-          src={posterSrc}
-          alt="Pratinjau Peta 3D Kampus FT UNMUL"
+        <div
           aria-hidden="true"
-          decoding="async"
-          className={`pointer-events-none absolute inset-0 h-full w-full select-none object-cover transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          style={enterFromTopDown ? { containerType: 'size' } : undefined}
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden transition-opacity duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             ready ? 'opacity-0' : 'opacity-100'
           }`}
-        />
+        >
+          {enterFromTopDown ? (
+            <div
+              style={{
+                width: 'min(100cqw, calc(100cqh * 148 / 132))',
+                aspectRatio: '148 / 132',
+              }}
+              className="relative shrink-0"
+            >
+              <img
+                src={previewSrc}
+                alt="Pratinjau Peta Tampak Atas FT UNMUL"
+                decoding="async"
+                className="h-full w-full rounded-[16px] object-cover"
+              />
+            </div>
+          ) : (
+            <img
+              src={previewSrc}
+              alt="Pratinjau Peta 3D Kampus FT UNMUL"
+              decoding="async"
+              className="h-full w-full select-none object-cover"
+            />
+          )}
+        </div>
       )}
 
       <div
         ref={hostRef}
-        className={`relative z-10 h-full w-full transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative z-10 h-full w-full transition-opacity duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           ready ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
-      {/* Subtle status pill while .glb assets and shaders warm up in the background */}
-      {!ready && !failed && (
+      {/* Subtle status pill only on direct 3D boot; 2D -> 3D transition stays visually seamless */}
+      {!ready && !failed && !enterFromTopDown && (
         <div
           aria-busy="true"
-          className={`pointer-events-none absolute z-20 inline-flex items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-3 py-1 text-[11px] font-semibold text-[var(--color-ink-2)] shadow-[var(--shadow-card)] ${
-            isExpanded ? 'top-16 left-1/2 -translate-x-1/2' : 'top-3 left-3'
-          }`}
+          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4"
         >
-          <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--color-accent)]" />
-          <span>Menyiapkan 3D interaktif...</span>
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/95 px-4 py-2 text-xs font-semibold text-[var(--color-ink)] shadow-[var(--shadow-card)]">
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--color-accent)] border-t-transparent" />
+            <span>Menyiapkan Peta 3D...</span>
+          </div>
         </div>
       )}
 
@@ -209,6 +244,9 @@ export const CampusMap3D = memo(function CampusMap3D({
         aria-label="Pengaturan tampilan 3D"
         material="clear"
         size="sm"
+        live
+        backdrop="[data-map-backdrop]"
+        slack={{ x: 120, fixedWidth: true }}
         className={`absolute left-3 z-20 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${bottomControlClass}`}
       >
         <GlassButtonGroupItem
@@ -239,6 +277,8 @@ export const CampusMap3D = memo(function CampusMap3D({
         aria-label="Kontrol zoom peta 3D"
         material="clear"
         size="sm"
+        live
+        backdrop="[data-map-backdrop]"
         className={`absolute right-3 z-20 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${bottomControlClass}`}
       >
         <GlassButtonGroupItem

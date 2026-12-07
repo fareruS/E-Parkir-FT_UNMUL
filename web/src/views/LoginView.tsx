@@ -23,10 +23,17 @@ export function LoginView({
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [unlocking, setUnlocking] = useState(false)
 
+  const exitTimerRef = useRef<number>(0)
   const commitTimerRef = useRef<number>(0)
 
-  useEffect(() => () => window.clearTimeout(commitTimerRef.current), [])
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(exitTimerRef.current)
+      window.clearTimeout(commitTimerRef.current)
+    }
+  }, [])
 
   const handleLoginAction = async () => {
     const cleanNim = nim.trim()
@@ -54,10 +61,13 @@ export function LoginView({
       if (wait > 0) {
         await new Promise((resolve) => window.setTimeout(resolve, wait))
       }
-      // Pause briefly on "Berhasil" swell before transitioning into Beranda.
+      // Pause briefly on "Berhasil" swell, then run iOS lock-screen zoom-out into Beranda.
+      exitTimerRef.current = window.setTimeout(() => {
+        setUnlocking(true)
+      }, 520)
       commitTimerRef.current = window.setTimeout(() => {
         commitLogin(session)
-      }, 750)
+      }, 760)
     } catch (err) {
       setSubmitting(false)
       if (err instanceof ApiHttpError) {
@@ -78,7 +88,11 @@ export function LoginView({
   }
 
   return (
-    <div className="flex min-h-[100dvh] w-full flex-col bg-[var(--color-paper)]">
+    <div
+      className={`flex min-h-[100dvh] w-full flex-col bg-[var(--color-paper)] ${
+        unlocking ? 'ios-lock-exit' : ''
+      }`}
+    >
       {/* Top Bar */}
       <header className="w-full border-b border-[var(--color-rule-soft)] bg-[var(--color-surface)]/85">
         <div className="mx-auto flex h-14 w-full max-w-[740px] items-center justify-between px-5 sm:px-8">

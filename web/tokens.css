@@ -1,40 +1,42 @@
-/* Axis: paper-band=light (dark toggle supported) · display-style=grotesk-sans · accent-hue=warm */
+/* Axis: paper-band=light (continuous light-dark fade supported) · display-style=grotesk-sans · accent-hue=warm */
 :root {
-  --color-paper: oklch(97.8% 0.005 70);
-  --color-paper-2: oklch(94.8% 0.008 68);
-  --color-surface: oklch(99.2% 0.003 70);
-  --color-ink: oklch(20.5% 0.012 50);
-  --color-ink-2: oklch(45.5% 0.014 55);
-  --color-ink-3: oklch(60.0% 0.010 60);
-  --color-rule: oklch(88.5% 0.010 65);
-  --color-rule-soft: oklch(92.5% 0.007 68);
+  --dark-mix: 0%;
+
+  --color-paper: color-mix(in oklch, oklch(16.5% 0.008 55) var(--dark-mix), oklch(97.8% 0.005 70));
+  --color-paper-2: color-mix(in oklch, oklch(21.0% 0.010 55) var(--dark-mix), oklch(94.8% 0.008 68));
+  --color-surface: color-mix(in oklch, oklch(24.5% 0.011 55) var(--dark-mix), oklch(99.2% 0.003 70));
+  --color-ink: color-mix(in oklch, oklch(95.5% 0.006 70) var(--dark-mix), oklch(20.5% 0.012 50));
+  --color-ink-2: color-mix(in oklch, oklch(73.0% 0.010 65) var(--dark-mix), oklch(45.5% 0.014 55));
+  --color-ink-3: color-mix(in oklch, oklch(56.0% 0.010 60) var(--dark-mix), oklch(60.0% 0.010 60));
+  --color-rule: color-mix(in oklch, oklch(32.5% 0.012 55) var(--dark-mix), oklch(88.5% 0.010 65));
+  --color-rule-soft: color-mix(in oklch, oklch(27.5% 0.010 55) var(--dark-mix), oklch(92.5% 0.007 68));
 
   /* FT UNMUL burnt orange primary + slate-cobalt engineering complement */
-  --color-accent: oklch(55.5% 0.195 39);
-  --color-accent-hover: oklch(49.5% 0.195 38);
-  --color-accent-soft: oklch(94.5% 0.036 46);
+  --color-accent: color-mix(in oklch, oklch(67.5% 0.185 40) var(--dark-mix), oklch(55.5% 0.195 39));
+  --color-accent-hover: color-mix(in oklch, oklch(72.5% 0.180 42) var(--dark-mix), oklch(49.5% 0.195 38));
+  --color-accent-soft: color-mix(in oklch, oklch(28.5% 0.065 40) var(--dark-mix), oklch(94.5% 0.036 46));
   --color-accent-ink: oklch(98.5% 0.004 70);
-  --color-complement: oklch(45.0% 0.080 240);
-  --color-complement-soft: oklch(93.5% 0.025 240);
-  --color-focus: oklch(55.5% 0.195 39);
+  --color-complement: color-mix(in oklch, oklch(68.0% 0.085 240) var(--dark-mix), oklch(45.0% 0.080 240));
+  --color-complement-soft: color-mix(in oklch, oklch(27.0% 0.035 240) var(--dark-mix), oklch(93.5% 0.025 240));
+  --color-focus: color-mix(in oklch, oklch(67.5% 0.185 40) var(--dark-mix), oklch(55.5% 0.195 39));
 
   /* Semantic parking capacity tokens */
-  --color-ok: oklch(48.0% 0.145 148);
-  --color-ok-bg: oklch(93.5% 0.045 148);
-  --color-warn: oklch(56.0% 0.145 72);
-  --color-warn-bg: oklch(94.5% 0.055 78);
-  --color-full: oklch(52.0% 0.190 26);
-  --color-full-bg: oklch(94.0% 0.045 24);
+  --color-ok: color-mix(in oklch, oklch(72.0% 0.145 148) var(--dark-mix), oklch(48.0% 0.145 148));
+  --color-ok-bg: color-mix(in oklch, oklch(25.5% 0.045 148) var(--dark-mix), oklch(93.5% 0.045 148));
+  --color-warn: color-mix(in oklch, oklch(78.0% 0.145 78) var(--dark-mix), oklch(56.0% 0.145 72));
+  --color-warn-bg: color-mix(in oklch, oklch(27.5% 0.045 72) var(--dark-mix), oklch(94.5% 0.055 78));
+  --color-full: color-mix(in oklch, oklch(72.0% 0.170 26) var(--dark-mix), oklch(52.0% 0.190 26));
+  --color-full-bg: color-mix(in oklch, oklch(26.5% 0.055 26) var(--dark-mix), oklch(94.0% 0.045 24));
 
   /* Campus plan architectural surfaces */
-  --color-map-ground: oklch(94.8% 0.010 230);
-  --color-map-grass: oklch(91.5% 0.032 148);
-  --color-map-road: oklch(86.0% 0.014 235);
-  --color-map-road-edge: oklch(72.0% 0.018 235);
-  --color-map-pond: oklch(87.0% 0.055 225);
-  --color-map-roof: oklch(42.0% 0.028 240);
+  --color-map-ground: color-mix(in oklch, oklch(19.0% 0.012 240) var(--dark-mix), oklch(94.8% 0.010 230));
+  --color-map-grass: color-mix(in oklch, oklch(23.5% 0.040 150) var(--dark-mix), oklch(91.5% 0.032 148));
+  --color-map-road: color-mix(in oklch, oklch(28.0% 0.015 240) var(--dark-mix), oklch(86.0% 0.014 235));
+  --color-map-road-edge: color-mix(in oklch, oklch(38.0% 0.018 240) var(--dark-mix), oklch(72.0% 0.018 235));
+  --color-map-pond: color-mix(in oklch, oklch(26.0% 0.055 225) var(--dark-mix), oklch(87.0% 0.055 225));
+  --color-map-roof: color-mix(in oklch, oklch(37.0% 0.025 240) var(--dark-mix), oklch(42.0% 0.028 240));
 
-  --glass-surface: oklch(97.8% 0.005 70);
+  --glass-surface: color-mix(in oklch, oklch(16.5% 0.008 55) var(--dark-mix), oklch(97.8% 0.005 70));
 
   --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -68,38 +70,7 @@
 }
 
 :root.dark {
-  --color-paper: oklch(16.5% 0.008 55);
-  --color-paper-2: oklch(21.0% 0.010 55);
-  --color-surface: oklch(24.5% 0.011 55);
-  --color-ink: oklch(95.5% 0.006 70);
-  --color-ink-2: oklch(73.0% 0.010 65);
-  --color-ink-3: oklch(56.0% 0.010 60);
-  --color-rule: oklch(32.5% 0.012 55);
-  --color-rule-soft: oklch(27.5% 0.010 55);
-
-  --color-accent: oklch(67.5% 0.185 40);
-  --color-accent-hover: oklch(72.5% 0.180 42);
-  --color-accent-soft: oklch(28.5% 0.065 40);
-  --color-accent-ink: oklch(98.5% 0.004 70);
-  --color-complement: oklch(68.0% 0.085 240);
-  --color-complement-soft: oklch(27.0% 0.035 240);
-  --color-focus: oklch(67.5% 0.185 40);
-
-  --color-ok: oklch(72.0% 0.145 148);
-  --color-ok-bg: oklch(25.5% 0.045 148);
-  --color-warn: oklch(78.0% 0.145 78);
-  --color-warn-bg: oklch(27.5% 0.045 72);
-  --color-full: oklch(72.0% 0.170 26);
-  --color-full-bg: oklch(26.5% 0.055 26);
-
-  --color-map-ground: oklch(19.0% 0.012 240);
-  --color-map-grass: oklch(23.5% 0.040 150);
-  --color-map-road: oklch(28.0% 0.015 240);
-  --color-map-road-edge: oklch(38.0% 0.018 240);
-  --color-map-pond: oklch(26.0% 0.055 225);
-  --color-map-roof: oklch(37.0% 0.025 240);
-
-  --glass-surface: oklch(16.5% 0.008 55);
+  --dark-mix: 100%;
 
   --shadow-card: 0 4px 14px oklch(8% 0.005 55 / 0.36);
   --shadow-dock: 0 12px 32px oklch(8% 0.005 55 / 0.45);

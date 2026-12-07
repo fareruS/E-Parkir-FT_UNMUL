@@ -25,6 +25,8 @@ export interface Campus3DOptions {
   initialSelectedAreaId?: string
   initialVehicleFilter?: VehicleFilter
   initialLighting?: LightingMode
+  /** Start overhead aligned to 2D ortho framing, then swoop smoothly down to 3D perspective. */
+  startFromTopDown?: boolean
   onSelectArea?: (areaId: string) => void
   onReady?: () => void
   onError?: (error: unknown) => void

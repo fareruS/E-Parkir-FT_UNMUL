@@ -10,6 +10,8 @@ import {
   GlassButtonGroupItem,
   GlassButtonGroupSeparator,
 } from '@/components/liquid-glass'
+import { clamp, getGlassEngine, stepSpring, type Spring } from '@/components/liquid-glass/engine'
+import { lightGlass } from '@/components/liquid-glass/glass-layer'
 import { useApp } from '@/context/AppContext'
 import { getStatusTokenClasses } from '@/data/parkingData'
 import type { ParkingArea, VehicleFilter } from '@/types/parking'
@@ -59,6 +61,9 @@ export const CampusMap = memo(function CampusMap({
 
   const viewportRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const resetSlotRef = useRef<HTMLDivElement>(null)
+  const resetSpringRef = useRef<Spring>({ x: 0, v: 0 })
+  const resetStopRef = useRef<(() => void) | null>(null)
   const panRef = useRef({ x: 0, y: 0 })
   const dragRef = useRef<{
     pointerId: number
@@ -97,6 +102,72 @@ export const CampusMap = memo(function CampusMap({
     }
     applyTransform(zoom, true)
   }, [zoom, isExpanded])
+
+  const showReset = zoom > 1
+  const zoomLabel = `${Number(zoom.toFixed(2))}x`
+
+  // Sync initial style on mount without JSX inline style overriding imperatively driven opacity/width
+  useEffect(() => {
+    const slot = resetSlotRef.current
+    if (!slot) return
+    const host = slot.closest('[data-glass-host]')
+    const target = showReset ? 1 : 0
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+    const applyProgress = (p: number, settled: boolean) => {
+      const clamped = Math.max(0, p)
+      const inner = slot.firstElementChild as HTMLElement | null
+      const naturalW = Math.max(52, inner?.offsetWidth ?? slot.scrollWidth)
+      const alpha = clamp((clamped - 0.1) / 0.65, 0, 1)
+      slot.style.width =
+        settled && target === 1
+          ? 'auto'
+          : `${(naturalW * clamped).toFixed(2)}px`
+      slot.style.opacity = settled ? String(target) : alpha.toFixed(3)
+      slot.style.transform = `scale(${(0.84 + 0.16 * clamp(clamped, 0, 1.08)).toFixed(4)})`
+      if (host) host.dispatchEvent(new Event('glass-measure'))
+    }
+
+    if (host) lightGlass(host)
+    resetStopRef.current?.()
+    resetStopRef.current = null
+
+    const engine = getGlassEngine()
+    if (reduced || !engine) {
+      resetSpringRef.current.x = target
+      resetSpringRef.current.v = 0
+      applyProgress(target, true)
+      return
+    }
+
+    resetStopRef.current = engine.drive((dt) => {
+      if (!slot.isConnected) {
+        resetStopRef.current = null
+        return false
+      }
+      const moving = stepSpring(
+        resetSpringRef.current,
+        target,
+        { omega: 18, zeta: 0.72 },
+        dt,
+      )
+      const p = moving ? resetSpringRef.current.x : target
+      if (!moving) {
+        resetSpringRef.current.x = target
+        resetSpringRef.current.v = 0
+        resetStopRef.current = null
+      }
+      applyProgress(p, !moving)
+      return moving
+    })
+
+    return () => {
+      resetStopRef.current?.()
+      resetStopRef.current = null
+    }
+  }, [showReset])
 
   const handleStagePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (zoom <= 1 || e.button !== 0 || (e.target as HTMLElement).closest('button')) {
@@ -141,7 +212,10 @@ export const CampusMap = memo(function CampusMap({
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[var(--color-map-ground)]">
+    <div
+      data-map-backdrop=""
+      className="relative h-full w-full overflow-hidden bg-[var(--color-map-ground)]"
+    >
       {/* Top-left compass & vehicle filter indicator (hidden in fullscreen where top bar lives) */}
       {!isExpanded && (
         <div className="pointer-events-none absolute top-3 left-3 z-20 flex items-center gap-1.5">
@@ -161,61 +235,72 @@ export const CampusMap = memo(function CampusMap({
         </div>
       )}
 
-      {/* Bottom-left compact legend */}
+      {/* Shared bottom HUD row prevents legend and morphing zoom pill from colliding on narrow viewports */}
       <div
-        className={`pointer-events-none absolute left-3 z-20 flex items-center gap-2.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-3 py-1 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${bottomControlClass}`}
+        className={`pointer-events-none absolute inset-x-3 z-20 flex items-center justify-between gap-2 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${bottomControlClass}`}
       >
-        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--color-ink)]">
-          <span className="h-2 w-2 rounded-full bg-[var(--color-ok)]" />
-          Luang
-        </span>
-        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--color-ink)]">
-          <span className="h-2 w-2 rounded-full bg-[var(--color-warn)]" />
-          Hampir
-        </span>
-        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--color-ink)]">
-          <span className="h-2 w-2 rounded-full bg-[var(--color-full)]" />
-          Penuh
-        </span>
-      </div>
+        <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-2.5 py-1 sm:gap-2.5 sm:px-3">
+          <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-[var(--color-ink)] sm:text-[10px]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ok)] sm:h-2 sm:w-2" />
+            Luang
+          </span>
+          <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-[var(--color-ink)] sm:text-[10px]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-warn)] sm:h-2 sm:w-2" />
+            Hampir
+          </span>
+          <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-[var(--color-ink)] sm:text-[10px]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-full)] sm:h-2 sm:w-2" />
+            Penuh
+          </span>
+        </div>
 
-      {/* Bottom-right Liquid Glass zoom controls */}
-      <GlassButtonGroup
-        aria-label="Kontrol zoom peta"
-        material="clear"
-        size="sm"
-        className={`absolute right-3 z-20 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${bottomControlClass}`}
-      >
-        <GlassButtonGroupItem
-          onClick={() => setZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))))}
-          disabled={zoom <= 1}
-          aria-label="Perkecil peta"
-          className="px-2.5 text-[var(--color-ink)]"
+        {/* Bottom-right Liquid Glass zoom controls */}
+        <GlassButtonGroup
+          aria-label="Kontrol zoom peta"
+          material="clear"
+          size="sm"
+          live
+          backdrop="[data-map-backdrop]"
+          slack={{ x: 140, fixedWidth: true }}
+          className="pointer-events-auto"
         >
-          <HugeiconsIcon icon={MinusSignIcon} size={14} strokeWidth={2.2} />
-        </GlassButtonGroupItem>
-        {zoom > 1 && (
-          <>
-            <GlassButtonGroupSeparator />
-            <GlassButtonGroupItem
-              onClick={() => setZoom(1)}
-              aria-label="Reset zoom peta"
-              className="tnum px-2.5 text-[11px] font-bold text-[var(--color-accent)]"
-            >
-              {zoom.toFixed(2).replace(/\.00$/, '')}x
-            </GlassButtonGroupItem>
-          </>
-        )}
-        <GlassButtonGroupSeparator />
-        <GlassButtonGroupItem
-          onClick={() => setZoom((z) => Math.min(2.25, Number((z + 0.25).toFixed(2))))}
-          disabled={zoom >= 2.25}
-          aria-label="Perbesar peta"
-          className="px-2.5 text-[var(--color-accent)]"
-        >
-          <HugeiconsIcon icon={Add01Icon} size={14} strokeWidth={2.2} />
-        </GlassButtonGroupItem>
-      </GlassButtonGroup>
+          <GlassButtonGroupItem
+            onClick={() => setZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))))}
+            disabled={!showReset}
+            aria-label="Perkecil peta"
+            className="px-2 text-[var(--color-ink)]"
+          >
+            <HugeiconsIcon icon={MinusSignIcon} size={14} strokeWidth={2.2} />
+          </GlassButtonGroupItem>
+          <div
+            ref={resetSlotRef}
+            aria-hidden={!showReset}
+            className="inline-flex shrink-0 origin-center items-center overflow-hidden"
+          >
+            <span className="inline-flex shrink-0 items-center">
+              <GlassButtonGroupSeparator />
+              <GlassButtonGroupItem
+                onClick={() => setZoom(1)}
+                disabled={!showReset}
+                tabIndex={showReset ? 0 : -1}
+                aria-label="Reset zoom peta"
+                className="tnum px-2 text-[11px] font-bold text-[var(--color-accent)]"
+              >
+                {zoomLabel}
+              </GlassButtonGroupItem>
+            </span>
+          </div>
+          <GlassButtonGroupSeparator />
+          <GlassButtonGroupItem
+            onClick={() => setZoom((z) => Math.min(2.25, Number((z + 0.25).toFixed(2))))}
+            disabled={zoom >= 2.25}
+            aria-label="Perbesar peta"
+            className="px-2 text-[var(--color-accent)]"
+          >
+            <HugeiconsIcon icon={Add01Icon} size={14} strokeWidth={2.2} />
+          </GlassButtonGroupItem>
+        </GlassButtonGroup>
+      </div>
 
       {/* Container-query sized wrapper keeps 148:132 ortho projection pinned accurately */}
       <div

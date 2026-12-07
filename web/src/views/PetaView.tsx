@@ -55,14 +55,6 @@ const VEHICLE_BADGE_LABEL: Record<VehicleFilter, string> = {
   mobil: 'Mobil',
 }
 
-function rectToClipInset(rect: DOMRect): string {
-  const top = Math.max(0, Math.round(rect.top))
-  const right = Math.max(0, Math.round(window.innerWidth - rect.right))
-  const bottom = Math.max(0, Math.round(window.innerHeight - rect.bottom))
-  const left = Math.max(0, Math.round(rect.left))
-  return `inset(${top}px ${right}px ${bottom}px ${left}px round 24px)`
-}
-
 function MapModeSwitch({
   mapMode,
   onChange,
@@ -115,33 +107,52 @@ function MapModeSwitch({
 
 function Map3DFallback({
   isDark,
-  isExpanded,
+  enterFromTopDown = false,
 }: {
   isDark: boolean
-  isExpanded: boolean
+  enterFromTopDown?: boolean
 }) {
   const base = import.meta.env.BASE_URL || '/'
-  const posterSrc = `${base}maps/campus-3d-poster-${isDark ? 'sunset' : 'day'}.webp`
+  const toneKey = isDark ? 'sunset' : 'day'
+  const previewSrc = `${base}maps/campus-${enterFromTopDown ? 'topdown' : '3d-poster'}-${toneKey}.webp`
 
   return (
     <div
       aria-busy="true"
-      className="relative h-full w-full overflow-hidden bg-[var(--color-map-ground)]"
+      style={enterFromTopDown ? { containerType: 'size' } : undefined}
+      className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--color-map-ground)]"
     >
-      <img
-        src={posterSrc}
-        alt="Pratinjau Peta 3D Kampus FT UNMUL"
-        decoding="async"
-        className="h-full w-full object-cover"
-      />
-      <div
-        className={`pointer-events-none absolute z-20 inline-flex items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-3 py-1 text-[11px] font-semibold text-[var(--color-ink-2)] shadow-[var(--shadow-card)] ${
-          isExpanded ? 'top-16 left-1/2 -translate-x-1/2' : 'top-3 left-3'
-        }`}
-      >
-        <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--color-accent)]" />
-        <span>Menyiapkan 3D interaktif...</span>
-      </div>
+      {enterFromTopDown ? (
+        <div
+          style={{
+            width: 'min(100cqw, calc(100cqh * 148 / 132))',
+            aspectRatio: '148 / 132',
+          }}
+          className="relative shrink-0"
+        >
+          <img
+            src={previewSrc}
+            alt="Pratinjau Peta Tampak Atas FT UNMUL"
+            decoding="async"
+            className="h-full w-full rounded-[16px] object-cover"
+          />
+        </div>
+      ) : (
+        <img
+          src={previewSrc}
+          alt="Pratinjau Peta 3D Kampus FT UNMUL"
+          decoding="async"
+          className="h-full w-full object-cover"
+        />
+      )}
+      {!enterFromTopDown && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/95 px-4 py-2 text-xs font-semibold text-[var(--color-ink)] shadow-[var(--shadow-card)]">
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--color-accent)] border-t-transparent" />
+            <span>Menyiapkan Peta 3D...</span>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -166,6 +177,7 @@ export function PetaView({
   const [vehicleFilter, setVehicleFilter] = useState<VehicleFilter>(defaultVehicle)
   const [expandState, setExpandState] = useState<ExpandState>('inline')
   const [dockCollapsed, setDockCollapsed] = useState(false)
+  const [enteringFrom2D, setEnteringFrom2D] = useState(false)
 
   const slotRef = useRef<HTMLDivElement>(null)
   const mapBoxRef = useRef<HTMLDivElement>(null)
@@ -279,53 +291,57 @@ export function PetaView({
 
     const resetStyles = () => {
       box.style.transition = ''
-      box.style.clipPath = ''
       box.style.transform = ''
+      box.style.opacity = ''
+      box.style.borderRadius = ''
       box.style.willChange = ''
     }
 
+    const offsetY = () => {
+      const rect = slotRectRef.current
+      if (!rect || rect.height <= 0) return 0
+      const slotMidY = rect.top + rect.height / 2
+      return Math.round((slotMidY - window.innerHeight / 2) * 0.28)
+    }
+
     if (expandState === 'expanding') {
-      const rect = slotRectRef.current
-      if (!rect || rect.width <= 0 || rect.height <= 0) {
-        setExpandState('expanded')
-        return
-      }
+      const dy = offsetY()
       box.style.transition = 'none'
-      box.style.clipPath = rectToClipInset(rect)
-      box.style.transform = 'scale(0.985)'
-      box.style.willChange = 'clip-path, transform'
+      box.style.transform = `translate3d(0, ${dy}px, 0) scale(0.93)`
+      box.style.opacity = '0.35'
+      box.style.borderRadius = '24px'
+      box.style.willChange = 'transform, opacity'
       void box.getBoundingClientRect()
 
       box.style.transition =
-        'clip-path 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1)'
-      box.style.clipPath = 'inset(0px 0px 0px 0px round 0px)'
-      box.style.transform = 'none'
+        'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out, border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1)'
+      box.style.transform = 'translate3d(0, 0, 0) scale(1)'
+      box.style.opacity = '1'
+      box.style.borderRadius = '0px'
 
       animTimerRef.current = window.setTimeout(() => {
         resetStyles()
         setExpandState('expanded')
-      }, 390)
+      }, 290)
     } else if (expandState === 'collapsing') {
-      const rect = slotRectRef.current
-      if (!rect || rect.width <= 0 || rect.height <= 0) {
-        setExpandState('inline')
-        return
-      }
+      const dy = offsetY()
       box.style.transition = 'none'
-      box.style.clipPath = 'inset(0px 0px 0px 0px round 0px)'
-      box.style.transform = 'none'
-      box.style.willChange = 'clip-path, transform'
+      box.style.transform = 'translate3d(0, 0, 0) scale(1)'
+      box.style.opacity = '1'
+      box.style.borderRadius = '0px'
+      box.style.willChange = 'transform, opacity'
       void box.getBoundingClientRect()
 
       box.style.transition =
-        'clip-path 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1)'
-      box.style.clipPath = rectToClipInset(rect)
-      box.style.transform = 'scale(0.99)'
+        'transform 220ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms ease-in, border-radius 220ms cubic-bezier(0.4, 0, 0.2, 1)'
+      box.style.transform = `translate3d(0, ${dy}px, 0) scale(0.94)`
+      box.style.opacity = '0'
+      box.style.borderRadius = '24px'
 
       animTimerRef.current = window.setTimeout(() => {
         resetStyles()
         setExpandState('inline')
-      }, 330)
+      }, 230)
     } else {
       resetStyles()
     }
@@ -342,6 +358,15 @@ export function PetaView({
     track.style.transition = 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)'
     track.style.transform = `translate3d(${-activeIndex * 100}%, 0, 0)`
   }, [activeIndex, isExpanded, dockCollapsed])
+
+  const handleMapModeChange = useCallback(
+    (next: MapMode) => {
+      if (next === mapMode) return
+      setEnteringFrom2D(mapMode === '2d' && next === '3d')
+      setMapMode(next)
+    },
+    [mapMode, setMapMode],
+  )
 
   const handleSelectArea = useCallback(
     (areaId: string) => setSelectedMapAreaId(areaId),
@@ -548,7 +573,7 @@ export function PetaView({
           </h1>
         </div>
 
-        <MapModeSwitch mapMode={mapMode} onChange={setMapMode} />
+        <MapModeSwitch mapMode={mapMode} onChange={handleMapModeChange} />
       </header>
 
       <div
@@ -566,10 +591,11 @@ export function PetaView({
         />
       </div>
 
-      {/* Flow placeholder stays anchored while persistent map smoothly FLIP-expands to fullscreen */}
+      {/* Flow placeholder stays anchored while persistent map smoothly expands via GPU transform + opacity */}
       <div ref={slotRef} className="relative mt-6 h-[300px] w-full sm:h-[360px]">
         <div
           ref={mapBoxRef}
+          data-map-backdrop=""
           className={
             isExpanded
               ? 'fixed inset-0 z-50 isolate h-[100dvh] w-screen overflow-hidden bg-[var(--color-map-ground)]'
@@ -581,6 +607,8 @@ export function PetaView({
               aria-label="Perluas peta"
               material="clear"
               size="sm"
+              live
+              backdrop="[data-map-backdrop]"
               className="absolute top-3 right-3 z-30"
             >
               <GlassButtonGroupItem
@@ -597,8 +625,14 @@ export function PetaView({
           {isSettledExpanded && (
             <div className="pointer-events-none absolute top-3.5 inset-x-3.5 z-30 flex items-center justify-between gap-2">
               <div className="pointer-events-auto flex items-center gap-2">
-                <MapModeSwitch mapMode={mapMode} onChange={setMapMode} compact />
-                <GlassButtonGroup aria-label="Filter kendaraan" material="clear" size="sm">
+                <MapModeSwitch mapMode={mapMode} onChange={handleMapModeChange} compact />
+                <GlassButtonGroup
+                  aria-label="Filter kendaraan"
+                  material="clear"
+                  size="sm"
+                  live
+                  backdrop="[data-map-backdrop]"
+                >
                   <GlassButtonGroupItem
                     onClick={() => setVehicleFilter(NEXT_VEHICLE_FILTER[vehicleFilter])}
                     aria-label={`Filter kendaraan: ${VEHICLE_BADGE_LABEL[vehicleFilter]}. Ketuk untuk ganti.`}
@@ -613,6 +647,8 @@ export function PetaView({
                 aria-label="Tutup layar penuh"
                 material="clear"
                 size="sm"
+                live
+                backdrop="[data-map-backdrop]"
                 className="pointer-events-auto"
               >
                 <GlassButtonGroupItem
@@ -629,7 +665,12 @@ export function PetaView({
 
           {mapMode === '3d' ? (
             <Suspense
-              fallback={<Map3DFallback isDark={isDark} isExpanded={isSettledExpanded} />}
+              fallback={
+                <Map3DFallback
+                  isDark={isDark}
+                  enterFromTopDown={enteringFrom2D}
+                />
+              }
             >
               <CampusMap3D
                 areas={areas}
@@ -637,6 +678,7 @@ export function PetaView({
                 onSelectArea={handleSelectArea}
                 vehicleFilter={vehicleFilter}
                 isExpanded={isSettledExpanded}
+                enterFromTopDown={enteringFrom2D}
                 bottomControlClass={bottomControlClass}
               />
             </Suspense>
