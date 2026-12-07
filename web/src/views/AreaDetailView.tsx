@@ -58,7 +58,7 @@ export function AreaDetailView({
       : 0
 
   return (
-    <div className="px-4 pt-5 pb-16">
+    <div className="px-5 pt-8 pb-20 sm:px-8 sm:pt-12">
       <header className="flex items-center justify-between gap-2">
         <GlassButtonGroup aria-label="Navigasi area" material="clear" size="md">
           <GlassButtonGroupItem
@@ -84,17 +84,17 @@ export function AreaDetailView({
       </header>
 
       {/* Workbench Stat Header */}
-      <section className="mt-5 border-b border-[var(--color-rule)] pb-5">
+      <section className="mt-8 border-b border-[var(--color-rule-soft)] pb-7">
         <p className="text-xs font-medium text-[var(--color-ink-2)]">
           {area.blockLabel}
         </p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-[var(--color-ink)]">
+        <h1 className="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-[var(--color-ink)] sm:text-[1.75rem]">
           {area.shortName}
         </h1>
 
-        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-3">
-          <div className="flex items-baseline gap-2">
-            <span className="tnum text-4xl font-extrabold text-[var(--color-ink)]">
+        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3">
+          <div className="flex items-baseline gap-2.5">
+            <span className="tnum text-4xl font-extrabold text-[var(--color-ink)] sm:text-[2.75rem]">
               {area.availableSlots}
             </span>
             <span className="tnum text-sm text-[var(--color-ink-2)]">
@@ -103,7 +103,7 @@ export function AreaDetailView({
           </div>
         </div>
 
-        <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[var(--color-ink-2)]">
+        <p className="mt-3.5 inline-flex items-center gap-1.5 text-xs text-[var(--color-ink-2)]">
           <HugeiconsIcon
             icon={Location01Icon}
             size={14}
@@ -118,7 +118,7 @@ export function AreaDetailView({
         <GlassCard
           blur={6}
           tint={0.88}
-          className="mt-4 flex items-center justify-between gap-3 rounded-[18px] border border-[var(--color-rule)] p-3.5 shadow-[var(--shadow-card)]"
+          className="mt-6 flex items-center justify-between gap-3 rounded-[20px] border border-[var(--color-rule)] p-4 shadow-[var(--shadow-card)] sm:p-5"
         >
           <div className="flex items-center gap-2.5">
             <div
@@ -152,7 +152,7 @@ export function AreaDetailView({
 
       {/* Spatial Lot Layout if mapped */}
       {layout && (
-        <div className="mt-4">
+        <div className="mt-6">
           <LotMapView
             layout={layout}
             slots={area.slots}
@@ -163,7 +163,7 @@ export function AreaDetailView({
       )}
 
       {/* Full Row A-D Slot Grid */}
-      <div className="mt-4">
+      <div className="mt-6">
         <SlotGridView
           slots={area.slots}
           selectedSlotCode={selectedSlot?.code}

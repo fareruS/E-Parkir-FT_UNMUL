@@ -73,9 +73,9 @@ export function LoginView({
   }
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col justify-between px-5 py-8">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-[460px] flex-col justify-between px-6 py-10 sm:py-16">
       <div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[var(--color-accent)] text-[var(--color-accent-ink)]">
             <HugeiconsIcon icon={ParkingAreaSquareIcon} size={22} strokeWidth={2} />
           </div>
@@ -89,14 +89,14 @@ export function LoginView({
           </div>
         </div>
 
-        <div className="mt-8">
+        <div className="mt-10">
           <p className="text-xs font-semibold uppercase tracking-[0.07em] text-[var(--color-accent)]">
             Pantau Sebelum Berangkat
           </p>
-          <h2 className="mt-2 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-[var(--color-ink)]">
+          <h2 className="mt-2.5 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-[var(--color-ink)] sm:text-[2.25rem]">
             Cek slot parkir kampus dalam satu layar.
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-2)]">
+          <p className="mt-3.5 text-sm leading-relaxed text-[var(--color-ink-2)]">
             Masuk dengan akun AIS Universitas Mulawarman untuk melihat kapasitas
             Masjaya, Gedung C, dan Gedung D beserta jam paling lengang.
           </p>
@@ -105,9 +105,9 @@ export function LoginView({
         <GlassCard
           blur={6}
           tint={0.86}
-          className="mt-7 rounded-[24px] border border-[var(--color-rule)] p-5 shadow-[var(--shadow-card)]"
+          className="mt-9 rounded-[28px] border border-[var(--color-rule)] p-6 shadow-[var(--shadow-card)] sm:p-8"
         >
-          <form onSubmit={handleFormSubmit} noValidate className="flex flex-col gap-4">
+          <form onSubmit={handleFormSubmit} noValidate className="flex flex-col gap-5">
             <div>
               <label
                 htmlFor="login-nim"
@@ -167,7 +167,7 @@ export function LoginView({
               </p>
             )}
 
-            <div className="mt-1 flex justify-center">
+            <div className="mt-2 flex justify-center">
               <GlassActionButton
                 type="button"
                 data-login-submit=""
@@ -197,7 +197,7 @@ export function LoginView({
         </GlassCard>
       </div>
 
-      <footer className="mt-8 flex items-center justify-between gap-2 border-t border-[var(--color-rule-soft)] pt-4">
+      <footer className="mt-10 flex items-center justify-between gap-2 border-t border-[var(--color-rule-soft)] pt-5">
         <span className="text-xs text-[var(--color-ink-2)]">
           Kendala akun AIS?
         </span>

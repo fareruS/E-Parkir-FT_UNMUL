@@ -51,8 +51,8 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="px-4 pt-5 pb-16">
-      <header className="flex items-center gap-3">
+    <div className="mx-auto max-w-[580px] px-5 pt-8 pb-20 sm:px-8 sm:pt-12">
+      <header className="flex items-center gap-3.5">
         <GlassButton
           size="md"
           onClick={onBack}
@@ -71,7 +71,7 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
       </header>
 
       {submittedAt ? (
-        <div className="mt-6 rounded-[22px] border border-[var(--color-ok)]/35 bg-[var(--color-ok-bg)] p-5">
+        <div className="mt-8 rounded-[24px] border border-[var(--color-ok)]/35 bg-[var(--color-ok-bg)] p-6">
           <div className="flex items-center gap-2 text-[var(--color-ok)]">
             <HugeiconsIcon icon={CheckmarkCircle02Icon} size={20} />
             <h2 className="text-base font-bold">Laporan Diterima</h2>
@@ -95,7 +95,7 @@ export function HubungiAdminView({ onBack }: { onBack: () => void }) {
       ) : (
         <form
           onSubmit={handleFormSubmit}
-          className="mt-6 flex flex-col gap-4 rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]"
+          className="mt-8 flex flex-col gap-5 rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6"
         >
           <div>
             <p className="text-xs font-semibold text-[var(--color-ink)]">

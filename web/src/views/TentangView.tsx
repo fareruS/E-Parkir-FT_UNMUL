@@ -4,8 +4,8 @@ import { GlassButton } from '@/components/liquid-glass'
 
 export function TentangView({ onBack }: { onBack: () => void }) {
   return (
-    <div className="px-4 pt-5 pb-16">
-      <header className="flex items-center gap-3">
+    <div className="mx-auto max-w-[580px] px-5 pt-8 pb-20 sm:px-8 sm:pt-12">
+      <header className="flex items-center gap-3.5">
         <GlassButton
           size="md"
           onClick={onBack}
@@ -23,7 +23,7 @@ export function TentangView({ onBack }: { onBack: () => void }) {
         </div>
       </header>
 
-      <section className="mt-6 flex flex-col items-center rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-6 text-center shadow-[var(--shadow-card)]">
+      <section className="mt-8 flex flex-col items-center rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-7 text-center shadow-[var(--shadow-card)] sm:p-8">
         <div className="flex h-16 w-16 items-center justify-center rounded-[20px] bg-[var(--color-accent)] text-[var(--color-accent-ink)]">
           <HugeiconsIcon icon={ParkingAreaSquareIcon} size={32} strokeWidth={2} />
         </div>
@@ -40,7 +40,7 @@ export function TentangView({ onBack }: { onBack: () => void }) {
         </p>
       </section>
 
-      <section className="mt-4 rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
+      <section className="mt-6 rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
         <h2 className="text-sm font-bold text-[var(--color-ink)]">
           Cakupan 6 Area Parkir
         </h2>

@@ -37,8 +37,8 @@ export function PusatBantuanView({
   onOpenAdminSupport: () => void
 }) {
   return (
-    <div className="px-4 pt-5 pb-16">
-      <header className="flex items-center gap-3">
+    <div className="mx-auto max-w-[580px] px-5 pt-8 pb-20 sm:px-8 sm:pt-12">
+      <header className="flex items-center gap-3.5">
         <GlassButton
           size="md"
           onClick={onBack}
@@ -56,8 +56,8 @@ export function PusatBantuanView({
         </div>
       </header>
 
-      <section className="mt-6">
-        <h2 className="mb-3 text-base font-bold text-[var(--color-ink)]">
+      <section className="mt-8">
+        <h2 className="mb-4 text-base font-bold text-[var(--color-ink)]">
           Pertanyaan Umum
         </h2>
 
@@ -82,7 +82,7 @@ export function PusatBantuanView({
         icon={<HugeiconsIcon icon={CustomerSupportIcon} size={18} />}
         iconPosition="start"
         onClick={onOpenAdminSupport}
-        className="mt-6 w-full bg-[var(--color-accent)] font-bold text-[var(--color-accent-ink)]"
+        className="mt-7 w-full bg-[var(--color-accent)] font-bold text-[var(--color-accent-ink)]"
       >
         Hubungi Administrator
       </GlassButton>

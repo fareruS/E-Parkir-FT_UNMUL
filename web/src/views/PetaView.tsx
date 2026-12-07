@@ -48,13 +48,13 @@ export function PetaView({
       : 0
 
   return (
-    <div className="px-4 pt-5 pb-32">
+    <div className="px-5 pt-8 pb-36 sm:px-8 sm:pt-12">
       <header className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium text-[var(--color-ink-2)]">
             Fakultas Teknik · Jl. Sambaliung
           </p>
-          <h1 className="mt-0.5 text-2xl font-extrabold tracking-[-0.03em] text-[var(--color-ink)]">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-[var(--color-ink)] sm:text-[1.75rem]">
             Peta Kampus
           </h1>
         </div>
@@ -97,7 +97,7 @@ export function PetaView({
         </div>
       </header>
 
-      <div className="mt-4">
+      <div className="mt-6">
         <GlassTabs<VehicleFilter>
           aria-label="Filter kendaraan di peta"
           size="md"
@@ -109,7 +109,7 @@ export function PetaView({
         />
       </div>
 
-      <div className="mt-4">
+      <div className="mt-6">
         <CampusMap
           areas={areas}
           selectedAreaId={selectedArea.id}
@@ -123,21 +123,21 @@ export function PetaView({
       <GlassCard
         blur={6}
         tint={0.84}
-        className="mt-4 rounded-[22px] border border-[var(--color-rule)] p-4 shadow-[var(--shadow-card)]"
+        className="mt-6 rounded-[26px] border border-[var(--color-rule)] p-5 shadow-[var(--shadow-card)] sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold text-[var(--color-ink)]">
               {selectedArea.shortName}
             </h2>
-            <p className="mt-0.5 truncate text-xs text-[var(--color-ink-2)]">
+            <p className="mt-1 truncate text-xs text-[var(--color-ink-2)]">
               {selectedArea.entryLabel}
             </p>
           </div>
           <StatusBadge status={selectedArea.status} />
         </div>
 
-        <div className="mt-3 flex items-baseline justify-between gap-2 text-xs">
+        <div className="mt-4 flex items-baseline justify-between gap-2 text-xs">
           <span className="text-[var(--color-ink-2)]">
             Kapasitas tersisa{' '}
             <strong className="tnum font-bold text-[var(--color-ink)]">
@@ -150,14 +150,14 @@ export function PetaView({
           </span>
         </div>
 
-        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-paper-2)]">
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-paper-2)]">
           <div
             className="h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-300 ease-[var(--ease-out)]"
             style={{ width: `${ratioPct}%` }}
           />
         </div>
 
-        <div className="mt-4">
+        <div className="mt-5">
           <GlassButtonGroup
             aria-label="Aksi zona terpilih"
             material="clear"

@@ -10,8 +10,8 @@ export function SlotGridView({
   onSelectSlot: (slot: BlockSlot) => void
 }) {
   return (
-    <div className="rounded-[20px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div className="rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-bold text-[var(--color-ink)]">
           Peta Grid Slot (Baris A–D)
         </p>
@@ -27,7 +27,7 @@ export function SlotGridView({
         </div>
       </div>
 
-      <div className="grid grid-cols-6 gap-2">
+      <div className="grid grid-cols-6 gap-2.5">
         {slots.map((slot) => {
           const selected = selectedSlotCode === slot.code
           return (

@@ -55,12 +55,12 @@ export function PengaturanView({
   const accentHex = isDark ? '#EC6B2B' : '#C9470C'
 
   return (
-    <div className="px-4 pt-5 pb-32">
+    <div className="mx-auto max-w-[580px] px-5 pt-8 pb-36 sm:px-8 sm:pt-12">
       <header>
         <p className="text-xs font-medium text-[var(--color-ink-2)]">
           Akun &amp; Preferensi
         </p>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-[-0.03em] text-[var(--color-ink)]">
+        <h1 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-[var(--color-ink)] sm:text-[1.75rem]">
           Pengaturan
         </h1>
       </header>
@@ -68,9 +68,9 @@ export function PengaturanView({
       {/* Profile Card */}
       <section
         aria-label="Identitas mahasiswa"
-        className="mt-5 rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]"
+        className="mt-7 rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-base font-extrabold text-[var(--color-accent)]">
             {(user?.name ?? 'M').slice(0, 1).toUpperCase()}
           </div>
@@ -89,13 +89,13 @@ export function PengaturanView({
       </section>
 
       {/* Appearance & Map Settings */}
-      <section className="mt-5 rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]">
+      <section className="mt-6 rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
         <h2 className="text-sm font-bold text-[var(--color-ink)]">
           Tampilan &amp; Kendaraan
         </h2>
 
-        <div className="mt-3">
-          <p className="mb-2 text-xs font-medium text-[var(--color-ink-2)]">
+        <div className="mt-4">
+          <p className="mb-2.5 text-xs font-medium text-[var(--color-ink-2)]">
             Tema Warna
           </p>
           <GlassTabs<ThemeMode>
@@ -109,8 +109,8 @@ export function PengaturanView({
           />
         </div>
 
-        <div className="mt-4 border-t border-[var(--color-rule-soft)] pt-4">
-          <p className="mb-2 text-xs font-medium text-[var(--color-ink-2)]">
+        <div className="mt-5 border-t border-[var(--color-rule-soft)] pt-5">
+          <p className="mb-2.5 text-xs font-medium text-[var(--color-ink-2)]">
             Filter Kendaraan Bawaan
           </p>
           <GlassTabs<VehicleFilter>
@@ -124,7 +124,7 @@ export function PengaturanView({
           />
         </div>
 
-        <div className="mt-4 border-t border-[var(--color-rule-soft)] pt-4 [&>div]:flex [&>div]:w-full [&>div]:justify-between">
+        <div className="mt-5 border-t border-[var(--color-rule-soft)] pt-5 [&>div]:flex [&>div]:w-full [&>div]:justify-between">
           <Switch
             size="sm"
             theme={isDark ? 'dark' : 'light'}
@@ -138,7 +138,7 @@ export function PengaturanView({
       </section>
 
       {/* Support & About Links */}
-      <section className="mt-5 overflow-hidden rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]">
+      <section className="mt-6 overflow-hidden rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]">
         {[
           {
             id: 'pusat-bantuan' as const,
@@ -160,7 +160,7 @@ export function PengaturanView({
             key={row.id}
             type="button"
             onClick={() => onNavigateSubPage(row.id)}
-            className={`flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-3 px-4 text-left transition-colors duration-150 hover:bg-[var(--color-paper-2)]/70 ${
+            className={`flex min-h-[58px] w-full cursor-pointer items-center justify-between gap-3 px-5 text-left transition-colors duration-150 hover:bg-[var(--color-paper-2)]/70 ${
               idx > 0 ? 'border-t border-[var(--color-rule-soft)]' : ''
             }`}
           >
@@ -182,7 +182,7 @@ export function PengaturanView({
       </section>
 
       {/* Sign out with Liquid Glass Trigger & Alert Dialog */}
-      <div className="mt-6">
+      <div className="mt-7">
         <GlassDialog alert>
           <GlassDialogTrigger
             material="tinted"

@@ -60,20 +60,20 @@ export function TrenView() {
   )
 
   return (
-    <div className="px-4 pt-5 pb-32">
+    <div className="px-5 pt-8 pb-36 sm:px-8 sm:pt-12">
       <header className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium text-[var(--color-ink-2)]">
             Pola Okupansi Harian
           </p>
-          <h1 className="mt-0.5 text-2xl font-extrabold tracking-[-0.03em] text-[var(--color-ink)]">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-[var(--color-ink)] sm:text-[1.75rem]">
             Jam Sibuk
           </h1>
         </div>
       </header>
 
       {/* Native Fluid Gooey Liquid Glass Dropdown for Area Selection */}
-      <div className="mt-5 flex items-center justify-between gap-3">
+      <div className="mt-7 flex items-center justify-between gap-3">
         <span className="text-xs font-semibold text-[var(--color-ink-2)]">
           Zona Dipantau
         </span>
@@ -103,7 +103,7 @@ export function TrenView() {
       </div>
 
       {/* Liquid Glass Lens Day Selector */}
-      <div className="mt-4 rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-1">
+      <div className="mt-5 rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-1">
         <SegmentedControl<DayCode>
           aria-label="Pilih hari"
           value={selectedDay}
@@ -141,27 +141,27 @@ export function TrenView() {
       </div>
 
       {/* Stat-Led Summary Strip */}
-      <section className="mt-5 grid grid-cols-2 gap-3">
-        <div className="rounded-[18px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4">
+      <section className="mt-7 grid grid-cols-2 gap-4">
+        <div className="rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5">
           <p className="text-[11px] font-semibold text-[var(--color-ink-2)]">
             Puncak Terpadat
           </p>
-          <p className="tnum mt-1.5 text-2xl font-extrabold text-[var(--color-ink)]">
+          <p className="tnum mt-2 text-2xl font-extrabold text-[var(--color-ink)]">
             {peakPoint?.pct ?? 0}%
           </p>
-          <p className="tnum mt-0.5 text-xs text-[var(--color-ink-2)]">
+          <p className="tnum mt-1 text-xs text-[var(--color-ink-2)]">
             Sekitar pukul {peakPoint?.hour ?? '10.00'} WITA
           </p>
         </div>
 
-        <div className="rounded-[18px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4">
+        <div className="rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5">
           <p className="text-[11px] font-semibold text-[var(--color-ink-2)]">
             Slot Kosong Saat Ini
           </p>
-          <p className="tnum mt-1.5 text-2xl font-extrabold text-[var(--color-accent)]">
+          <p className="tnum mt-2 text-2xl font-extrabold text-[var(--color-accent)]">
             {selectedArea.availableSlots}
           </p>
-          <p className="mt-0.5 text-xs text-[var(--color-ink-2)]">
+          <p className="mt-1 text-xs text-[var(--color-ink-2)]">
             Status: {selectedArea.status}
           </p>
         </div>
@@ -170,7 +170,7 @@ export function TrenView() {
       {/* Bar Chart */}
       <section
         aria-label="Grafik keterisian per jam"
-        className="mt-4 rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]"
+        className="mt-6 rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-[var(--color-ink)]">
@@ -192,7 +192,7 @@ export function TrenView() {
           </div>
         </div>
 
-        <div className="mt-5 grid h-[180px] grid-cols-8 items-end gap-2 border-b border-[var(--color-rule-soft)] pb-2">
+        <div className="mt-6 grid h-[210px] grid-cols-8 items-end gap-2.5 border-b border-[var(--color-rule-soft)] pb-2.5 sm:gap-4">
           {daySeries.map((pt, idx) => {
             const isNow =
               selectedDay === witaNow.dayCode && idx === witaNow.hourIndex
@@ -211,7 +211,7 @@ export function TrenView() {
                 <span className="tnum text-[10px] font-semibold text-[var(--color-ink-2)]">
                   {pt.pct}%
                 </span>
-                <div className="flex h-[126px] w-full items-end justify-center rounded-t-[8px] bg-[var(--color-paper-2)]/70 p-0.5">
+                <div className="flex h-[150px] w-full items-end justify-center rounded-t-[10px] bg-[var(--color-paper-2)]/70 p-0.5">
                   <div
                     className={`w-full rounded-[6px] transition-[height] duration-300 ease-[var(--ease-out)] ${barColor} ${
                       isNow ? 'ring-2 ring-[var(--color-accent)] ring-offset-1 ring-offset-[var(--color-surface)]' : ''
@@ -225,7 +225,7 @@ export function TrenView() {
           })}
         </div>
 
-        <div className="mt-2 grid grid-cols-8 gap-2 text-center">
+        <div className="mt-2.5 grid grid-cols-8 gap-2.5 text-center sm:gap-4">
           {daySeries.map((pt, idx) => {
             const isNow =
               selectedDay === witaNow.dayCode && idx === witaNow.hourIndex
@@ -246,7 +246,7 @@ export function TrenView() {
       </section>
 
       {/* Recommendation Note */}
-      <aside className="mt-4 flex items-start gap-3 rounded-[18px] border border-[var(--color-rule)] bg-[var(--color-paper-2)]/70 p-4">
+      <aside className="mt-6 flex items-start gap-3.5 rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-paper-2)]/70 p-5">
         <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
           <HugeiconsIcon icon={Clock01Icon} size={16} strokeWidth={2} />
         </div>

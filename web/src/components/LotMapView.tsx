@@ -15,8 +15,8 @@ export function LotMapView({
   const resolved = resolveLayoutSlots(layout, slots)
 
   return (
-    <div className="rounded-[20px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-3.5 shadow-[var(--shadow-card)]">
-      <div className="mb-2.5 flex items-center justify-between gap-2">
+    <div className="rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
+      <div className="mb-3.5 flex items-center justify-between gap-2">
         <p className="text-xs font-semibold text-[var(--color-ink)]">
           Denah Blok — {layout.label}
         </p>

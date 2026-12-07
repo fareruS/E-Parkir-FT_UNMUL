@@ -81,7 +81,7 @@ export function App() {
       <div className="min-h-[100dvh] bg-[var(--color-paper)]">
         <GlassToaster side="top" align="center" maxVisible={2} gather={false} />
         {publicAdminOpen ? (
-          <div className="mx-auto min-h-[100dvh] w-full max-w-[430px] sm:border-x sm:border-[var(--color-rule-soft)]">
+          <div className="mx-auto min-h-[100dvh] w-full max-w-[580px]">
             <Suspense fallback={null}>
               <HubungiAdminView onBack={() => setPublicAdminOpen(false)} />
             </Suspense>
@@ -96,10 +96,10 @@ export function App() {
   const showingOverlayRoute = Boolean(detailAreaId || settingsSubPage)
 
   return (
-    <div className="relative mx-auto min-h-[100dvh] w-full max-w-[430px] bg-[var(--color-paper)] sm:border-x sm:border-[var(--color-rule-soft)]">
+    <div className="relative min-h-[100dvh] w-full bg-[var(--color-paper)]">
       <GlassToaster side="top" align="center" maxVisible={2} gather={false} />
 
-      <main className="overflow-x-clip">
+      <main className="mx-auto w-full max-w-[740px] overflow-x-clip">
         {detailAreaId ? (
           <Suspense fallback={null}>
             <AreaDetailView

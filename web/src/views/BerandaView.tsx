@@ -60,19 +60,19 @@ export const BerandaView = memo(function BerandaView({
         : 'Data tersimpan'
 
   return (
-    <div className="px-4 pt-5 pb-32">
-      <header className="flex items-start justify-between gap-2">
+    <div className="px-5 pt-8 pb-36 sm:px-8 sm:pt-12">
+      <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-xs font-medium text-[var(--color-ink-2)]">
             {user?.name ?? 'Mahasiswa FT'} ·{' '}
             <span className="tnum">{user?.nim ?? '—'}</span>
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-[var(--color-ink)]">
+          <h1 className="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-[var(--color-ink)] sm:text-[1.75rem]">
             Beranda Parkir
           </h1>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2.5">
           <GlassButtonGroup aria-label="Aksi cepat" material="clear" size="md">
             <GlassButtonGroupItem
               reveal="Segarkan"
@@ -94,11 +94,11 @@ export const BerandaView = memo(function BerandaView({
       {/* Stat-Led Hero (Hallmark 04) */}
       <section
         aria-label="Ringkasan kapasitas parkir"
-        className="mt-6 border-y border-[var(--color-rule)] py-5"
+        className="mt-8 border-b border-[var(--color-rule-soft)] pb-8"
       >
         <div className="flex items-baseline justify-between gap-3">
-          <div className="flex items-baseline gap-2.5">
-            <span className="tnum text-[3.5rem] font-extrabold leading-none tracking-[-0.04em] text-[var(--color-ink)]">
+          <div className="flex items-baseline gap-3">
+            <span className="tnum text-[3.75rem] font-extrabold leading-none tracking-[-0.04em] text-[var(--color-ink)] sm:text-[4.25rem]">
               {summary.available}
             </span>
             <span className="tnum text-sm font-medium text-[var(--color-ink-2)]">
@@ -106,7 +106,7 @@ export const BerandaView = memo(function BerandaView({
             </span>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-ink-2)] whitespace-nowrap">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--color-ink-2)] whitespace-nowrap">
             <span
               aria-hidden="true"
               className={`h-1.5 w-1.5 rounded-full ${
@@ -119,11 +119,11 @@ export const BerandaView = memo(function BerandaView({
           </span>
         </div>
 
-        <h2 className="mt-2.5 text-lg font-bold leading-snug tracking-[-0.02em] text-[var(--color-ink)]">
+        <h2 className="mt-3.5 text-lg font-bold leading-snug tracking-[-0.02em] text-[var(--color-ink)]">
           Slot parkir tersedia saat ini di Fakultas Teknik UNMUL.
         </h2>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-ink-2)]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-ink-2)]">
           <span>
             <strong className="tnum font-semibold text-[var(--color-ink)]">
               {summary.openAreas}
@@ -138,7 +138,7 @@ export const BerandaView = memo(function BerandaView({
       </section>
 
       {/* Liquid Glass Lens Vehicle Filter Tabs */}
-      <div className="mt-5">
+      <div className="mt-7">
         <GlassTabs<VehicleFilter>
           aria-label="Filter jenis kendaraan"
           size="md"
@@ -151,8 +151,8 @@ export const BerandaView = memo(function BerandaView({
       </div>
 
       {/* Parking Areas List */}
-      <section aria-label="Daftar area parkir" className="mt-5">
-        <div className="mb-3 flex items-baseline justify-between">
+      <section aria-label="Daftar area parkir" className="mt-9">
+        <div className="mb-4 flex items-baseline justify-between">
           <h2 className="text-base font-bold tracking-[-0.02em] text-[var(--color-ink)]">
             Zona Parkir Kampus
           </h2>
@@ -161,7 +161,7 @@ export const BerandaView = memo(function BerandaView({
           </span>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
           {filteredAreas.map((area) => {
             const pct =
               area.totalSlots > 0
@@ -173,18 +173,18 @@ export const BerandaView = memo(function BerandaView({
             return (
               <article
                 key={area.id}
-                className="rounded-[20px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]"
+                className="rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] sm:p-6"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
                       <HugeiconsIcon icon={IconComp} size={20} strokeWidth={1.9} />
                     </div>
                     <div className="min-w-0">
                       <h3 className="truncate text-[15px] font-bold text-[var(--color-ink)]">
                         {area.shortName}
                       </h3>
-                      <p className="truncate text-xs text-[var(--color-ink-2)]">
+                      <p className="mt-0.5 truncate text-xs text-[var(--color-ink-2)]">
                         {area.blockLabel}
                       </p>
                     </div>
@@ -194,7 +194,7 @@ export const BerandaView = memo(function BerandaView({
                 </div>
 
                 {/* Capacity Bar */}
-                <div className="mt-3.5">
+                <div className="mt-5">
                   <div className="flex items-baseline justify-between text-xs">
                     <span className="text-[var(--color-ink-2)]">
                       Tersisa{' '}
@@ -210,7 +210,7 @@ export const BerandaView = memo(function BerandaView({
                   </div>
                   <div
                     aria-hidden="true"
-                    className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-paper-2)]"
+                    className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-paper-2)]"
                   >
                     <div
                       className="h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-300 ease-[var(--ease-out)]"
@@ -219,7 +219,7 @@ export const BerandaView = memo(function BerandaView({
                   </div>
                 </div>
 
-                <div className="mt-3.5 border-t border-[var(--color-rule-soft)] pt-3">
+                <div className="mt-5">
                   <GlassButtonGroup
                     aria-label={`Aksi ${area.shortName}`}
                     material="clear"

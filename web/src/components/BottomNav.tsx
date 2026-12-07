@@ -36,7 +36,7 @@ export const BottomNav = memo(function BottomNav({
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed bottom-0 inset-x-0 z-[var(--z-sticky)] mx-auto max-w-[430px] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none"
+      className="fixed bottom-0 inset-x-0 z-[var(--z-sticky)] mx-auto max-w-[400px] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pointer-events-none"
     >
       <div className="pointer-events-auto rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)]/95 p-1.5 shadow-[var(--shadow-dock)]">
         <SegmentedControl<NavTab>
