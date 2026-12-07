@@ -8,7 +8,6 @@ import {
   Sun03Icon,
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { SkeletonBlock } from '@/components/Skeleton'
 import {
   GlassButtonGroup,
   GlassButtonGroupItem,
@@ -124,24 +123,41 @@ export const CampusMap3D = memo(function CampusMap3D({
     controllerRef.current?.resetView()
   }
 
-  return (
-    <div className="relative h-full w-full overflow-hidden">
-      <div ref={hostRef} className="h-full w-full" />
+  const base = import.meta.env.BASE_URL || '/'
+  const posterSrc = `${base}maps/campus-3d-poster-${lighting === 'sunset' ? 'sunset' : 'day'}.webp`
 
-      {/* Initial .glb / WebGL loading skeleton */}
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[var(--color-map-ground)]">
+      {/* Instant 0ms 3D poster preview masked behind WebGL until scene warmup completes */}
+      {!failed && (
+        <img
+          src={posterSrc}
+          alt="Pratinjau Peta 3D Kampus FT UNMUL"
+          aria-hidden="true"
+          decoding="async"
+          className={`pointer-events-none absolute inset-0 h-full w-full select-none object-cover transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            ready ? 'opacity-0' : 'opacity-100'
+          }`}
+        />
+      )}
+
+      <div
+        ref={hostRef}
+        className={`relative z-10 h-full w-full transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          ready ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      {/* Subtle status pill while .glb assets and shaders warm up in the background */}
       {!ready && !failed && (
         <div
           aria-busy="true"
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[var(--color-map-ground)] p-6"
+          className={`pointer-events-none absolute z-20 inline-flex items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-3 py-1 text-[11px] font-semibold text-[var(--color-ink-2)] shadow-[var(--shadow-card)] ${
+            isExpanded ? 'top-16 left-1/2 -translate-x-1/2' : 'top-3 left-3'
+          }`}
         >
-          <SkeletonBlock className="h-24 w-48 rounded-[18px]" />
-          <div className="flex items-center gap-2">
-            <SkeletonBlock className="h-3 w-28" />
-            <SkeletonBlock className="h-3 w-16" />
-          </div>
-          <p className="text-xs font-medium text-[var(--color-ink-2)]">
-            Memuat Peta 3D Kampus...
-          </p>
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--color-accent)]" />
+          <span>Menyiapkan 3D interaktif...</span>
         </div>
       )}
 

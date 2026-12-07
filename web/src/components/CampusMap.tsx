@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import {
   Add01Icon,
   Compass01Icon,
@@ -10,204 +10,37 @@ import {
   GlassButtonGroupItem,
   GlassButtonGroupSeparator,
 } from '@/components/liquid-glass'
+import { useApp } from '@/context/AppContext'
 import { getStatusTokenClasses } from '@/data/parkingData'
-import type { MapMode, ParkingArea, VehicleFilter } from '@/types/parking'
+import type { ParkingArea, VehicleFilter } from '@/types/parking'
 
-interface ZoneGeometry {
+interface PinCoord {
   areaId: string
-  points: string
-  stallLines: [number, number, number, number][]
-  badgeLeftPct: `${number}%`
-  badgeTopPct: `${number}%`
+  leftPct: `${number}%`
+  topPct: `${number}%`
 }
 
-// Presisi 6 area parkir FT Unmul (Gedung C kiri-atas, Gedung D kanan-atas, Masjaya kanan-bawah)
-const ZONE_GEOMETRIES: ZoneGeometry[] = [
-  {
-    areaId: 'gedung-c-motor',
-    points: '128,36 140,48 86,96 106,138 148,144 144,160 94,154 54,110 56,70 100,32',
-    stallLines: [
-      [74, 62, 82, 70],
-      [62, 78, 72, 85],
-      [58, 98, 69, 98],
-      [74, 126, 83, 119],
-      [106, 149, 108, 139],
-      [126, 154, 128, 143],
-    ],
-    badgeLeftPct: '20%',
-    badgeTopPct: '29%',
-  },
-  {
-    areaId: 'gedung-c-mobil',
-    points: '138,100 160,122 126,154 104,132',
-    stallLines: [
-      [120, 117, 130, 127],
-      [130, 108, 140, 118],
-      [111, 126, 121, 136],
-    ],
-    badgeLeftPct: '37%',
-    badgeTopPct: '42%',
-  },
-  {
-    areaId: 'gedung-d-motor',
-    points: '176,104 196,88 224,122 204,138',
-    stallLines: [
-      [184, 98, 193, 91],
-      [194, 110, 203, 103],
-      [204, 122, 213, 115],
-    ],
-    badgeLeftPct: '56%',
-    badgeTopPct: '35%',
-  },
-  {
-    areaId: 'gedung-d-mobil',
-    points: '244,104 294,134 276,154 266,146 250,164 226,142',
-    stallLines: [
-      [242, 114, 234, 123],
-      [256, 124, 248, 133],
-      [272, 134, 264, 143],
-    ],
-    badgeLeftPct: '74%',
-    badgeTopPct: '43%',
-  },
-  {
-    areaId: 'masjaya-motor',
-    points: '204,164 222,180 176,226 158,210',
-    stallLines: [
-      [194, 174, 203, 182],
-      [182, 186, 191, 194],
-      [170, 198, 179, 206],
-    ],
-    badgeLeftPct: '52%',
-    badgeTopPct: '62%',
-  },
-  {
-    areaId: 'masjaya-mobil',
-    points: '264,208 282,226 236,272 218,254',
-    stallLines: [
-      [254, 218, 263, 226],
-      [242, 230, 251, 238],
-      [230, 242, 239, 250],
-    ],
-    badgeLeftPct: '72%',
-    badgeTopPct: '76%',
-  },
+// Projected orthographic coordinates matching public/maps/campus-topdown-*.webp (148m x 132m)
+const AREA_PINS: PinCoord[] = [
+  { areaId: 'gedung-c-motor', leftPct: '19.5%', topPct: '27.5%' },
+  { areaId: 'gedung-c-mobil', leftPct: '34.66%', topPct: '45.95%' },
+  { areaId: 'gedung-d-mobil', leftPct: '57.23%', topPct: '45.95%' },
+  { areaId: 'gedung-d-motor', leftPct: '75.62%', topPct: '56.05%' },
+  { areaId: 'masjaya-mobil', leftPct: '59.68%', topPct: '64.52%' },
+  { areaId: 'masjaya-motor', leftPct: '73.1%', topPct: '79.56%' },
 ]
 
-function HippedRoofBuilding({
-  cx,
-  cy,
-  width,
-  height,
-  rotateDeg,
-  title,
-  is3d,
-}: {
-  cx: number
-  cy: number
-  width: number
-  height: number
-  rotateDeg: number
-  title: string
-  is3d: boolean
-}) {
-  const x = cx - width / 2
-  const y = cy - height / 2
-  const ridgeInset = height * 0.48
-  const rx1 = x + ridgeInset
-  const rx2 = x + width - ridgeInset
-
-  return (
-    <g>
-      <g transform={`rotate(${rotateDeg} ${cx} ${cy})`}>
-        {/* Building ground extrusion shadow (stronger in 3D isometric mode) */}
-        <rect
-          x={x + (is3d ? 5 : 3)}
-          y={y + (is3d ? 8 : 4)}
-          width={width}
-          height={height}
-          rx="6"
-          fill="var(--color-ink)"
-          fillOpacity={is3d ? 0.24 : 0.14}
-        />
-        {/* Solid architectural roof body (no SVG gradients per Hallmark) */}
-        <rect
-          x={x}
-          y={y}
-          width={width}
-          height={height}
-          rx="6"
-          fill="var(--color-map-roof)"
-          stroke="var(--color-ink)"
-          strokeOpacity="0.22"
-          strokeWidth="1.2"
-        />
-        <line
-          x1={rx1}
-          y1={cy}
-          x2={rx2}
-          y2={cy}
-          stroke="var(--color-surface)"
-          strokeOpacity="0.34"
-          strokeWidth="1.4"
-        />
-        <line
-          x1={x + 3}
-          y1={y + 3}
-          x2={rx1}
-          y2={cy}
-          stroke="var(--color-surface)"
-          strokeOpacity="0.22"
-          strokeWidth="1"
-        />
-        <line
-          x1={x + 3}
-          y1={y + height - 3}
-          x2={rx1}
-          y2={cy}
-          stroke="var(--color-surface)"
-          strokeOpacity="0.22"
-          strokeWidth="1"
-        />
-        <line
-          x1={x + width - 3}
-          y1={y + 3}
-          x2={rx2}
-          y2={cy}
-          stroke="var(--color-surface)"
-          strokeOpacity="0.22"
-          strokeWidth="1"
-        />
-        <line
-          x1={x + width - 3}
-          y1={y + height - 3}
-          x2={rx2}
-          y2={cy}
-          stroke="var(--color-surface)"
-          strokeOpacity="0.22"
-          strokeWidth="1"
-        />
-      </g>
-      <text
-        x={cx}
-        y={cy + 3.5}
-        fill="var(--color-accent-ink)"
-        fontSize="10"
-        fontWeight="700"
-        textAnchor="middle"
-      >
-        {title}
-      </text>
-    </g>
-  )
-}
+const BUILDING_LABELS = [
+  { id: 'lecture', label: 'Gedung C', leftPct: '30.74%', topPct: '35.98%' },
+  { id: 'laboratory', label: 'Gedung D', leftPct: '61.15%', topPct: '35.98%' },
+  { id: 'masjaya', label: 'Masjaya', leftPct: '67.23%', topPct: '70.83%' },
+] as const
 
 export const CampusMap = memo(function CampusMap({
   areas,
   selectedAreaId,
   onSelectArea,
   vehicleFilter,
-  mapMode,
   isExpanded = false,
   dockOpen = false,
   bottomControlClass = 'bottom-3',
@@ -216,14 +49,96 @@ export const CampusMap = memo(function CampusMap({
   selectedAreaId: string
   onSelectArea: (areaId: string) => void
   vehicleFilter: VehicleFilter
-  mapMode: MapMode
   isExpanded?: boolean
   dockOpen?: boolean
   bottomControlClass?: string
 }) {
+  const { isDark } = useApp()
   const [zoom, setZoom] = useState(1)
-  const areaById = new Map(areas.map((a) => [a.id, a]))
-  const is3d = mapMode === '3d'
+  const [isPanning, setIsPanning] = useState(false)
+
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const panRef = useRef({ x: 0, y: 0 })
+  const dragRef = useRef<{
+    pointerId: number
+    startX: number
+    startY: number
+    origX: number
+    origY: number
+    moved: boolean
+  } | null>(null)
+
+  const areaById = useMemo(() => new Map(areas.map((a) => [a.id, a])), [areas])
+
+  const base = import.meta.env.BASE_URL || '/'
+  const mapSrc = `${base}maps/campus-topdown-${isDark ? 'sunset' : 'day'}.webp`
+
+  const applyTransform = (nextZoom: number, animate = false) => {
+    const el = stageRef.current
+    if (!el) return
+    el.style.transition = animate
+      ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)'
+      : 'none'
+    el.style.transform = `translate3d(${panRef.current.x}px, ${panRef.current.y}px, 0) scale(${nextZoom})`
+  }
+
+  useEffect(() => {
+    if (zoom <= 1) {
+      panRef.current = { x: 0, y: 0 }
+    } else if (stageRef.current) {
+      const rect = stageRef.current.getBoundingClientRect()
+      const maxX = Math.max(0, ((zoom - 1) * rect.width) / (2 * zoom))
+      const maxY = Math.max(0, ((zoom - 1) * rect.height) / (2 * zoom))
+      panRef.current = {
+        x: Math.max(-maxX, Math.min(maxX, panRef.current.x)),
+        y: Math.max(-maxY, Math.min(maxY, panRef.current.y)),
+      }
+    }
+    applyTransform(zoom, true)
+  }, [zoom, isExpanded])
+
+  const handleStagePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (zoom <= 1 || e.button !== 0 || (e.target as HTMLElement).closest('button')) {
+      return
+    }
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: panRef.current.x,
+      origY: panRef.current.y,
+      moved: false,
+    }
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {}
+    setIsPanning(true)
+  }
+
+  const handleStagePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current
+    const vp = viewportRef.current
+    if (!drag || drag.pointerId !== e.pointerId || !vp) return
+    const dx = e.clientX - drag.startX
+    const dy = e.clientY - drag.startY
+    if (Math.hypot(dx, dy) > 3) drag.moved = true
+
+    const maxX = Math.max(40, (vp.clientWidth * (zoom - 1)) / 2)
+    const maxY = Math.max(40, (vp.clientHeight * (zoom - 1)) / 2)
+    panRef.current = {
+      x: Math.max(-maxX, Math.min(maxX, drag.origX + dx)),
+      y: Math.max(-maxY, Math.min(maxY, drag.origY + dy)),
+    }
+    applyTransform(zoom, false)
+  }
+
+  const handleStagePointerEnd = (e: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== e.pointerId) return
+    dragRef.current = null
+    setIsPanning(false)
+  }
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[var(--color-map-ground)]">
@@ -293,8 +208,8 @@ export const CampusMap = memo(function CampusMap({
         )}
         <GlassButtonGroupSeparator />
         <GlassButtonGroupItem
-          onClick={() => setZoom((z) => Math.min(1.75, Number((z + 0.25).toFixed(2))))}
-          disabled={zoom >= 1.75}
+          onClick={() => setZoom((z) => Math.min(2.25, Number((z + 0.25).toFixed(2))))}
+          disabled={zoom >= 2.25}
           aria-label="Perbesar peta"
           className="px-2.5 text-[var(--color-accent)]"
         >
@@ -302,277 +217,49 @@ export const CampusMap = memo(function CampusMap({
         </GlassButtonGroupItem>
       </GlassButtonGroup>
 
-      {/* Map viewport with clean architectural transform for 2D/3D and zoom */}
+      {/* Container-query sized wrapper keeps 148:132 ortho projection pinned accurately */}
       <div
-        className={
-          isExpanded
-            ? dockOpen
-              ? 'relative flex h-full w-full items-center justify-center overflow-hidden pt-14 pb-[230px]'
-              : 'relative flex h-full w-full items-center justify-center overflow-hidden'
-            : 'relative h-full w-full overflow-hidden'
-        }
+        ref={viewportRef}
+        onPointerDown={handleStagePointerDown}
+        onPointerMove={handleStagePointerMove}
+        onPointerUp={handleStagePointerEnd}
+        onPointerCancel={handleStagePointerEnd}
+        style={{ containerType: 'size', touchAction: zoom > 1 ? 'none' : 'pan-y' }}
+        className={`relative flex h-full w-full items-center justify-center overflow-hidden ${
+          zoom > 1 ? (isPanning ? 'cursor-grabbing' : 'cursor-grab') : ''
+        } ${isExpanded && dockOpen ? 'pt-14 pb-[230px]' : ''}`}
       >
         <div
-          className="relative h-full w-full origin-center transition-transform duration-300 ease-[var(--ease-out)]"
+          ref={stageRef}
           style={{
-            transform: is3d
-              ? `perspective(820px) rotateX(26deg) scale(${(zoom * 0.96).toFixed(3)})`
-              : `scale(${zoom})`,
+            width: 'min(100cqw, calc(100cqh * 148 / 132))',
+            aspectRatio: '148 / 132',
+            transform: 'translate3d(0px, 0px, 0) scale(1)',
           }}
+          className="relative shrink-0 origin-center select-none will-change-transform"
         >
-          <svg
-            viewBox="0 0 360 320"
-            className="h-full w-full select-none"
-            aria-label="Peta Kampus Fakultas Teknik Universitas Mulawarman"
-          >
-            <rect x="0" y="0" width="360" height="320" fill="var(--color-map-ground)" />
+          <img
+            src={mapSrc}
+            alt="Peta Tampak Atas 3D Kampus Fakultas Teknik Universitas Mulawarman"
+            draggable={false}
+            decoding="async"
+            className="h-full w-full rounded-[16px] object-cover"
+          />
 
-            {/* Campus green zones */}
-            <path
-              d="M 196 0 L 360 0 L 360 220 Q 320 205 298 158 Q 280 112 228 48 Z"
-              fill="var(--color-map-grass)"
-            />
-            <path
-              d="M 0 10 L 54 14 Q 44 102 42 190 L 0 218 Z"
-              fill="var(--color-map-grass)"
-            />
-
-            {/* Neighboring buildings */}
-            <rect
-              x="104"
-              y="4"
-              width="48"
-              height="24"
-              rx="4"
-              fill="var(--color-rule-soft)"
-              stroke="var(--color-rule)"
-              strokeWidth="1"
-            />
-            <rect
-              x="90"
-              y="186"
-              width="44"
-              height="22"
-              rx="4"
-              fill="var(--color-rule-soft)"
-              stroke="var(--color-rule)"
-              strokeWidth="1"
-            />
-            <rect
-              x="90"
-              y="214"
-              width="36"
-              height="42"
-              rx="4"
-              fill="var(--color-rule-soft)"
-              stroke="var(--color-rule)"
-              strokeWidth="1"
-            />
-            <g transform="rotate(-22 318 258)">
-              <rect
-                x="294"
-                y="240"
-                width="46"
-                height="34"
-                rx="3"
-                fill="var(--color-rule-soft)"
-                stroke="var(--color-rule)"
-                strokeWidth="1"
-              />
-              <line
-                x1="317"
-                y1="242"
-                x2="317"
-                y2="272"
-                stroke="var(--color-rule)"
-                strokeWidth="1"
-              />
-            </g>
-
-            {/* Central Courtyard */}
-            <path
-              d="M 110 156 Q 155 130 198 122 Q 230 132 214 166 Q 194 196 184 260 L 154 262 Q 156 198 134 172 Z"
-              fill="var(--color-paper-2)"
-            />
-
-            {/* Internal perimeter roads */}
-            <path
-              d="M 24 0 L 24 288 M 24 44 L 84 36"
-              fill="none"
-              stroke="var(--color-map-road-edge)"
-              strokeWidth="14"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 24 0 L 24 288 M 24 44 L 84 36"
-              fill="none"
-              stroke="var(--color-map-road)"
-              strokeWidth="12"
-              strokeLinecap="round"
-            />
-
-            {/* Courtyard driveways */}
-            <path
-              d="M 168 264 L 164 214 Q 162 178 144 156 M 164 202 Q 178 164 202 142 Q 228 122 256 142 M 184 176 L 204 164"
-              fill="none"
-              stroke="var(--color-map-road-edge)"
-              strokeWidth="13"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M 168 264 L 164 214 Q 162 178 144 156 M 164 202 Q 178 164 202 142 Q 228 122 256 142 M 184 176 L 204 164"
-              fill="none"
-              stroke="var(--color-map-road)"
-              strokeWidth="11"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Campus pond */}
-            <path
-              d="M 198 318 Q 204 274 236 266 Q 266 260 278 318 Z"
-              fill="var(--color-map-pond)"
-              stroke="var(--color-complement)"
-              strokeOpacity="0.45"
-              strokeWidth="1.2"
-            />
-
-            {/* Jl. Sambaliung */}
-            <path
-              d="M -8 294 L 24 288 Q 108 278 172 260 Q 214 252 246 274 L 284 316"
-              fill="none"
-              stroke="var(--color-map-road-edge)"
-              strokeWidth="20"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M -8 294 L 24 288 Q 108 278 172 260 Q 214 252 246 274 L 284 316"
-              fill="none"
-              stroke="var(--color-map-road)"
-              strokeWidth="17"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M -8 294 L 24 288 Q 108 278 172 260 Q 214 252 246 274 L 284 316"
-              fill="none"
-              stroke="var(--color-surface)"
-              strokeOpacity="0.7"
-              strokeWidth="1.5"
-              strokeDasharray="6 6"
-            />
-            <text
-              x="110"
-              y="281"
-              fill="var(--color-ink)"
-              fontSize="8.5"
-              fontWeight="700"
-              textAnchor="middle"
+          {/* Subtle building orientation labels */}
+          {BUILDING_LABELS.map((b) => (
+            <span
+              key={b.id}
+              style={{ left: b.leftPct, top: b.topPct }}
+              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/85 px-2 py-0.5 text-[10px] font-bold tracking-tight text-[var(--color-ink)] whitespace-nowrap shadow-[var(--shadow-card)]"
             >
-              Jl. Sambaliung
-            </text>
-            <text
-              x="261"
-              y="292"
-              fill="var(--color-ink)"
-              fontSize="7.5"
-              fontWeight="700"
-              textAnchor="middle"
-              transform="rotate(42 261 292)"
-            >
-              Jl. Sambaliung
-            </text>
+              {b.label}
+            </span>
+          ))}
 
-            {/* 6 Interactive parking zones */}
-            {ZONE_GEOMETRIES.map((zone) => {
-              const area = areaById.get(zone.areaId)
-              if (!area) return null
-              const tokenCls = getStatusTokenClasses(area.status)
-              const isSelected = area.id === selectedAreaId
-              const dimmed =
-                vehicleFilter !== 'all' && area.vehicle !== vehicleFilter
-
-              return (
-                <g key={zone.areaId} opacity={dimmed ? 0.35 : 1}>
-                  {isSelected && (
-                    <polygon
-                      points={zone.points}
-                      fill="none"
-                      stroke="var(--color-accent)"
-                      strokeOpacity="0.35"
-                      strokeWidth="6"
-                      strokeLinejoin="round"
-                    />
-                  )}
-                  <polygon
-                    points={zone.points}
-                    fill={tokenCls.fill}
-                    stroke={isSelected ? 'var(--color-accent)' : tokenCls.stroke}
-                    strokeWidth={isSelected ? 2.4 : 1.5}
-                    strokeLinejoin="round"
-                  />
-                  {zone.stallLines.map(([x1, y1, x2, y2], idx) => (
-                    <line
-                      key={idx}
-                      x1={x1}
-                      y1={y1}
-                      x2={x2}
-                      y2={y2}
-                      stroke={tokenCls.stroke}
-                      strokeOpacity="0.45"
-                      strokeWidth="1"
-                      strokeDasharray="2 2"
-                    />
-                  ))}
-                </g>
-              )
-            })}
-
-            {/* 3 Faculty buildings */}
-            <HippedRoofBuilding
-              cx={112}
-              cy={94}
-              width={82}
-              height={52}
-              rotateDeg={-42}
-              title="Gedung C"
-              is3d={is3d}
-            />
-            <HippedRoofBuilding
-              cx={224}
-              cy={90}
-              width={86}
-              height={48}
-              rotateDeg={43}
-              title="Gedung D"
-              is3d={is3d}
-            />
-            <HippedRoofBuilding
-              cx={226}
-              cy={212}
-              width={88}
-              height={46}
-              rotateDeg={-42}
-              title="Masjaya"
-              is3d={is3d}
-            />
-
-            {/* Main gate entrance marker */}
-            <circle
-              cx="168"
-              cy="262"
-              r="4.5"
-              fill="var(--color-accent)"
-              stroke="var(--color-surface)"
-              strokeWidth="1.5"
-            />
-          </svg>
-
-          {/* Interactive capacity pin buttons */}
-          {ZONE_GEOMETRIES.map((zone) => {
-            const area = areaById.get(zone.areaId)
+          {/* Interactive capacity pin buttons aligned to projected 3D stall centroids */}
+          {AREA_PINS.map((pin) => {
+            const area = areaById.get(pin.areaId)
             if (!area) return null
             const isSelected = area.id === selectedAreaId
             const tokenCls = getStatusTokenClasses(area.status)
@@ -581,17 +268,17 @@ export const CampusMap = memo(function CampusMap({
 
             return (
               <button
-                key={zone.areaId}
+                key={pin.areaId}
                 type="button"
                 onClick={() => onSelectArea(area.id)}
                 aria-pressed={isSelected}
                 aria-label={`${area.shortName}, ${area.availableSlots} dari ${area.totalSlots} tersedia (${area.status})`}
-                style={{ left: zone.badgeLeftPct, top: zone.badgeTopPct }}
-                className={`tnum absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border px-2 py-1 text-[11px] font-bold leading-none whitespace-nowrap shadow-[var(--shadow-card)] transition-transform duration-150 hover:scale-105 ${
+                style={{ left: pin.leftPct, top: pin.topPct }}
+                className={`tnum absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-bold leading-none whitespace-nowrap shadow-[var(--shadow-card)] transition-transform duration-150 hover:scale-105 ${
                   dimmed ? 'opacity-45' : 'opacity-100'
                 } ${
                   isSelected
-                    ? 'z-10 border-[var(--color-surface)] bg-[var(--color-accent)] text-[var(--color-accent-ink)] scale-105'
+                    ? 'z-10 scale-110 border-[var(--color-surface)] bg-[var(--color-accent)] text-[var(--color-accent-ink)] ring-4 ring-[var(--color-accent)]/25'
                     : 'border-[var(--color-rule)] bg-[var(--color-surface)]/95 text-[var(--color-ink)]'
                 }`}
               >

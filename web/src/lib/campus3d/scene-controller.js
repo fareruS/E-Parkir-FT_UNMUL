@@ -70,13 +70,15 @@ const STATUS_COLORS = {
   Penuh: { fill: '#dc2626', border: '#f87171' },
 };
 
+const yieldFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
 function disposeObject3D(root) {
   root.traverse((obj) => {
     if (obj.geometry) obj.geometry.dispose();
     const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
     for (const mat of mats) {
       for (const value of Object.values(mat)) {
-        if (value && typeof value === 'object' && value.isTexture) {
+        if (value && typeof value === 'object' && value.isTexture && !value.userData?.sharedAsset) {
           value.dispose();
         }
       }
@@ -88,15 +90,15 @@ function disposeObject3D(root) {
 export function createCampus3DScene(container, options = {}) {
   let disposed = false;
   let rafId = 0;
+  let pendingFrames = 0;
   let camAnim = null;
   let parking = null;
   let latestAreas = options.initialAreas ?? [];
   let latestSelectedId = options.initialSelectedAreaId ?? '';
   let latestFilter = options.initialVehicleFilter ?? 'all';
   let pendingFlyAreaId = null;
-
-  const initWidth = Math.max(1, container.clientWidth || 360);
-  const initHeight = Math.max(1, container.clientHeight || 320);
+  let lastW = Math.max(1, container.clientWidth || 360);
+  let lastH = Math.max(1, container.clientHeight || 320);
 
   let renderer;
   try {
@@ -110,7 +112,7 @@ export function createCampus3DScene(container, options = {}) {
   }
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-  renderer.setSize(initWidth, initHeight, false);
+  renderer.setSize(lastW, lastH, false);
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
   renderer.domElement.style.display = 'block';
@@ -127,7 +129,7 @@ export function createCampus3DScene(container, options = {}) {
   const fog = new THREE.FogExp2(LIGHTING_PRESETS.day.fogColor, LIGHTING_PRESETS.day.fogDensity);
   scene.fog = fog;
 
-  const camera = new THREE.PerspectiveCamera(48, initWidth / initHeight, 0.5, 650);
+  const camera = new THREE.PerspectiveCamera(48, lastW / lastH, 0.5, 650);
   camera.position.set(...CAMERA_PRESETS.overview.pos);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -139,26 +141,76 @@ export function createCampus3DScene(container, options = {}) {
   controls.target.set(...CAMERA_PRESETS.overview.target);
   controls.update();
 
-  const stopAnimOnInteract = () => {
+  const lastCamPos = camera.position.clone();
+  const lastTarget = controls.target.clone();
+  let lastFrame = performance.now();
+
+  function animate(now) {
+    if (disposed) {
+      rafId = 0;
+      return;
+    }
+
+    const dt = Math.min((now - lastFrame) / 1000, 0.1);
+    lastFrame = now;
+
+    if (camAnim) {
+      camAnim.progress = Math.min(1, camAnim.progress + dt * 1.45);
+      const eased = 1 - Math.pow(1 - camAnim.progress, 3);
+      camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, eased);
+      controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, eased);
+      if (camAnim.progress >= 1) camAnim = null;
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+
+    if (pendingFrames > 0) pendingFrames -= 1;
+
+    const moved =
+      camera.position.distanceToSquared(lastCamPos) +
+        controls.target.distanceToSquared(lastTarget) >
+      1e-6;
+    lastCamPos.copy(camera.position);
+    lastTarget.copy(controls.target);
+
+    if (camAnim !== null || pendingFrames > 0 || moved) {
+      rafId = requestAnimationFrame(animate);
+    } else {
+      rafId = 0;
+    }
+  }
+
+  function requestRender(frames = 4) {
+    if (disposed) return;
+    pendingFrames = Math.max(pendingFrames, frames);
+    if (!rafId) {
+      lastFrame = performance.now();
+      rafId = requestAnimationFrame(animate);
+    }
+  }
+
+  const onControlsStart = () => {
     camAnim = null;
+    requestRender(8);
   };
-  controls.addEventListener('start', stopAnimOnInteract);
+  const onControlsChange = () => {
+    requestRender(6);
+  };
+  controls.addEventListener('start', onControlsStart);
+  controls.addEventListener('change', onControlsChange);
 
   const skyScene = new THREE.Scene();
   const sky = new Sky();
   sky.scale.setScalar(100);
   skyScene.add(sky);
 
-  const skyCubeRT = new THREE.WebGLCubeRenderTarget(256, {
-    type: renderer.capabilities.isWebGL2 ? THREE.HalfFloatType : THREE.UnsignedByteType,
-    generateMipmaps: false,
-  });
-  const skyCubeCam = new THREE.CubeCamera(0.1, 500, skyCubeRT);
-  skyScene.add(skyCubeCam);
-
+  const cubeRtType = renderer.capabilities.isWebGL2
+    ? THREE.HalfFloatType
+    : THREE.UnsignedByteType;
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   pmremGenerator.compileEquirectangularShader();
-  let envRenderTarget = null;
+  const lightingCache = new Map();
 
   const hemiLight = new THREE.HemisphereLight(0xbfe2ff, 0x5c6850, 0.85);
   scene.add(hemiLight);
@@ -183,17 +235,12 @@ export function createCampus3DScene(container, options = {}) {
 
   function applyLighting(mode = 'day') {
     if (disposed) return;
-    const cfg = LIGHTING_PRESETS[mode] ?? LIGHTING_PRESETS.day;
-    const uniforms = sky.material.uniforms;
-    uniforms.turbidity.value = cfg.turbidity;
-    uniforms.rayleigh.value = cfg.rayleigh;
-    uniforms.mieCoefficient.value = cfg.mieCoefficient;
-    uniforms.mieDirectionalG.value = cfg.mieDirectionalG;
+    const key = LIGHTING_PRESETS[mode] ? mode : 'day';
+    const cfg = LIGHTING_PRESETS[key];
 
     const phi = THREE.MathUtils.degToRad(90 - cfg.elevation);
     const theta = THREE.MathUtils.degToRad(cfg.azimuth);
     const sunDir = new THREE.Vector3().setFromSphericalCoords(1, phi, theta);
-    uniforms.sunPosition.value.copy(sunDir);
 
     sunLight.position.copy(sunDir).multiplyScalar(120).add(new THREE.Vector3(0, 0, 12));
     sunLight.color.setHex(cfg.sunColor);
@@ -208,13 +255,33 @@ export function createCampus3DScene(container, options = {}) {
     renderer.toneMappingExposure = cfg.exposure;
     if (bulbMat) bulbMat.emissiveIntensity = cfg.lampGlow;
 
-    skyCubeCam.update(renderer, skyScene);
-    scene.background = skyCubeRT.texture;
+    let cached = lightingCache.get(key);
+    if (!cached) {
+      const uniforms = sky.material.uniforms;
+      uniforms.turbidity.value = cfg.turbidity;
+      uniforms.rayleigh.value = cfg.rayleigh;
+      uniforms.mieCoefficient.value = cfg.mieCoefficient;
+      uniforms.mieDirectionalG.value = cfg.mieDirectionalG;
+      uniforms.sunPosition.value.copy(sunDir);
 
-    if (envRenderTarget) envRenderTarget.dispose();
-    envRenderTarget = pmremGenerator.fromScene(skyScene, 0.04);
-    scene.environment = envRenderTarget.texture;
+      const bgRT = new THREE.WebGLCubeRenderTarget(256, {
+        type: cubeRtType,
+        generateMipmaps: false,
+      });
+      const skyCubeCam = new THREE.CubeCamera(0.1, 500, bgRT);
+      skyScene.add(skyCubeCam);
+      skyCubeCam.update(renderer, skyScene);
+      skyScene.remove(skyCubeCam);
+
+      const envRT = pmremGenerator.fromScene(skyScene, 0.04);
+      cached = { bgRT, envRT };
+      lightingCache.set(key, cached);
+    }
+
+    scene.background = cached.bgRT.texture;
+    scene.environment = cached.envRT.texture;
     renderer.shadowMap.needsUpdate = true;
+    requestRender(4);
   }
 
   function flyTo(pos, target) {
@@ -226,6 +293,7 @@ export function createCampus3DScene(container, options = {}) {
       endTarget: new THREE.Vector3(...target),
       progress: 0,
     };
+    requestRender(8);
   }
 
   function applyAreaSync() {
@@ -257,6 +325,8 @@ export function createCampus3DScene(container, options = {}) {
       vis.overlayMat.opacity = isSelected ? 0.52 : 0.24;
       vis.borderMat.opacity = isSelected ? 1.0 : 0.8;
     });
+
+    requestRender(2);
   }
 
   function flyToArea(areaId) {
@@ -312,25 +382,44 @@ export function createCampus3DScene(container, options = {}) {
     const entry = entries[0];
     const w = Math.max(1, Math.round(entry?.contentRect.width ?? container.clientWidth));
     const h = Math.max(1, Math.round(entry?.contentRect.height ?? container.clientHeight));
+    if (w === lastW && h === lastH) return;
+    lastW = w;
+    lastH = h;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+    requestRender(3);
   });
   resizeObserver.observe(container);
 
-  applyLighting(options.initialLighting ?? 'day');
-
-  // Load campus textures & 6 Forma .glb assets
+  // Time-sliced scene build to avoid blocking the main UI thread
   (async () => {
     try {
       const texLib = createTextureLibrary();
+      await yieldFrame();
+      if (disposed) return;
+
       const assets = await loadFormaAssets();
+      await yieldFrame();
       if (disposed) return;
 
       const buildingsGroup = buildAllBuildings(texLib, assets);
-      const env = buildEnvironment(texLib, assets);
-      const builtParking = buildParkingAndVehicles(texLib, assets);
+      await yieldFrame();
+      if (disposed) {
+        disposeObject3D(buildingsGroup);
+        return;
+      }
 
+      const env = buildEnvironment(texLib, assets);
+      await yieldFrame();
+      if (disposed) {
+        disposeObject3D(buildingsGroup);
+        disposeObject3D(env.group);
+        return;
+      }
+
+      const builtParking = buildParkingAndVehicles(texLib, assets);
+      await yieldFrame();
       if (disposed) {
         disposeObject3D(buildingsGroup);
         disposeObject3D(env.group);
@@ -359,31 +448,22 @@ export function createCampus3DScene(container, options = {}) {
         flyToArea(pendingFlyAreaId);
         pendingFlyAreaId = null;
       }
+
+      await yieldFrame();
+      if (disposed) return;
+
+      renderer.compile(scene, camera);
+      renderer.render(scene, camera);
+      await yieldFrame();
+      if (disposed) return;
+
+      renderer.render(scene, camera);
+      requestRender(2);
       options.onReady?.();
     } catch (err) {
       if (!disposed) options.onError?.(err);
     }
   })();
-
-  let lastFrame = performance.now();
-  function animate(now) {
-    if (disposed) return;
-    rafId = requestAnimationFrame(animate);
-    const dt = Math.min((now - lastFrame) / 1000, 0.1);
-    lastFrame = now;
-
-    if (camAnim) {
-      camAnim.progress = Math.min(1, camAnim.progress + dt * 1.45);
-      const eased = 1 - Math.pow(1 - camAnim.progress, 3);
-      camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, eased);
-      controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, eased);
-      if (camAnim.progress >= 1) camAnim = null;
-    }
-
-    controls.update();
-    renderer.render(scene, camera);
-  }
-  rafId = requestAnimationFrame(animate);
 
   return {
     setLighting(mode) {
@@ -424,15 +504,20 @@ export function createCampus3DScene(container, options = {}) {
     dispose() {
       if (disposed) return;
       disposed = true;
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
-      controls.removeEventListener('start', stopAnimOnInteract);
+      controls.removeEventListener('start', onControlsStart);
+      controls.removeEventListener('change', onControlsChange);
       controls.dispose();
       disposeObject3D(scene);
-      skyCubeRT.dispose();
-      if (envRenderTarget) envRenderTarget.dispose();
+      lightingCache.forEach(({ bgRT, envRT }) => {
+        bgRT.dispose();
+        envRT.dispose();
+      });
+      lightingCache.clear();
       pmremGenerator.dispose();
       renderer.dispose();
       if (renderer.domElement.parentElement === container) {

@@ -1,7 +1,9 @@
 import {
   Suspense,
   lazy,
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -20,7 +22,6 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
 import { CampusMap } from '@/components/CampusMap'
-import { SkeletonBlock } from '@/components/Skeleton'
 import { StatusBadge } from '@/components/StatusBadge'
 import {
   GlassButtonGroup,
@@ -33,6 +34,8 @@ import { filterAreasByVehicle } from '@/lib/parking-core'
 import type { MapMode, VehicleFilter } from '@/types/parking'
 
 const CampusMap3D = lazy(() => import('@/components/CampusMap3D'))
+
+type ExpandState = 'inline' | 'expanding' | 'expanded' | 'collapsing'
 
 const VEHICLE_FILTERS = [
   { value: 'all' as VehicleFilter, label: 'Semua' },
@@ -50,6 +53,14 @@ const VEHICLE_BADGE_LABEL: Record<VehicleFilter, string> = {
   all: 'Semua',
   motor: 'Motor',
   mobil: 'Mobil',
+}
+
+function rectToClipInset(rect: DOMRect): string {
+  const top = Math.max(0, Math.round(rect.top))
+  const right = Math.max(0, Math.round(window.innerWidth - rect.right))
+  const bottom = Math.max(0, Math.round(window.innerHeight - rect.bottom))
+  const left = Math.max(0, Math.round(rect.left))
+  return `inset(${top}px ${right}px ${bottom}px ${left}px round 24px)`
 }
 
 function MapModeSwitch({
@@ -102,17 +113,35 @@ function MapModeSwitch({
   )
 }
 
-function Map3DFallback() {
+function Map3DFallback({
+  isDark,
+  isExpanded,
+}: {
+  isDark: boolean
+  isExpanded: boolean
+}) {
+  const base = import.meta.env.BASE_URL || '/'
+  const posterSrc = `${base}maps/campus-3d-poster-${isDark ? 'sunset' : 'day'}.webp`
+
   return (
     <div
       aria-busy="true"
-      className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[var(--color-map-ground)] p-6"
+      className="relative h-full w-full overflow-hidden bg-[var(--color-map-ground)]"
     >
-      <SkeletonBlock className="h-24 w-48 rounded-[18px]" />
-      <SkeletonBlock className="h-3 w-36" />
-      <p className="text-xs font-medium text-[var(--color-ink-2)]">
-        Menyiapkan mesin Peta 3D...
-      </p>
+      <img
+        src={posterSrc}
+        alt="Pratinjau Peta 3D Kampus FT UNMUL"
+        decoding="async"
+        className="h-full w-full object-cover"
+      />
+      <div
+        className={`pointer-events-none absolute z-20 inline-flex items-center gap-2 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-3 py-1 text-[11px] font-semibold text-[var(--color-ink-2)] shadow-[var(--shadow-card)] ${
+          isExpanded ? 'top-16 left-1/2 -translate-x-1/2' : 'top-3 left-3'
+        }`}
+      >
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--color-accent)]" />
+        <span>Menyiapkan 3D interaktif...</span>
+      </div>
     </div>
   )
 }
@@ -126,6 +155,7 @@ export function PetaView({
 }) {
   const {
     areas,
+    isDark,
     mapMode,
     setMapMode,
     selectedMapAreaId,
@@ -134,10 +164,15 @@ export function PetaView({
   } = useApp()
 
   const [vehicleFilter, setVehicleFilter] = useState<VehicleFilter>(defaultVehicle)
-  const [isExpanded, setIsExpanded] = useState(false)
+  const [expandState, setExpandState] = useState<ExpandState>('inline')
   const [dockCollapsed, setDockCollapsed] = useState(false)
-  const [dragOffset, setDragOffset] = useState(0)
-  const [isDragging, setIsDragging] = useState(false)
+
+  const slotRef = useRef<HTMLDivElement>(null)
+  const mapBoxRef = useRef<HTMLDivElement>(null)
+  const slotRectRef = useRef<DOMRect | null>(null)
+  const animTimerRef = useRef<number | null>(null)
+
+  const trackRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<{
     pointerId: number
     startX: number
@@ -145,6 +180,9 @@ export function PetaView({
     startTime: number
     locked: 'x' | 'y' | null
   } | null>(null)
+
+  const isExpanded = expandState !== 'inline'
+  const isSettledExpanded = expandState === 'expanded'
 
   const visibleAreas = useMemo(() => {
     const list = filterAreasByVehicle(areas, vehicleFilter)
@@ -161,19 +199,154 @@ export function PetaView({
     }
   }, [visibleAreas, foundIndex, setSelectedMapAreaId])
 
+  // Idle preload of 3D poster textures, lazy WebGL chunk, and shared .glb models
+  useEffect(() => {
+    const base = import.meta.env.BASE_URL || '/'
+    const preload = () => {
+      for (const name of [
+        'campus-3d-poster-day.webp',
+        'campus-3d-poster-sunset.webp',
+        'campus-topdown-day.webp',
+        'campus-topdown-sunset.webp',
+      ]) {
+        const img = new Image()
+        img.src = `${base}maps/${name}`
+      }
+      void import('@/components/CampusMap3D')
+      void import('@/lib/campus3d/model-loader').then((m) =>
+        m.prefetchFormaAssets(),
+      )
+    }
+
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(preload, { timeout: 1500 })
+      return () => w.cancelIdleCallback?.(id)
+    }
+    const timer = window.setTimeout(preload, 700)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  const clearAnimTimer = () => {
+    if (animTimerRef.current !== null) {
+      window.clearTimeout(animTimerRef.current)
+      animTimerRef.current = null
+    }
+  }
+
+  const handleExpand = useCallback(() => {
+    clearAnimTimer()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDockCollapsed(false)
+      setExpandState('expanded')
+      return
+    }
+    slotRectRef.current = slotRef.current?.getBoundingClientRect() ?? null
+    setDockCollapsed(false)
+    setExpandState('expanding')
+  }, [])
+
+  const handleCollapse = useCallback(() => {
+    clearAnimTimer()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setExpandState('inline')
+      return
+    }
+    slotRectRef.current = slotRef.current?.getBoundingClientRect() ?? null
+    setExpandState('collapsing')
+  }, [])
+
   useEffect(() => {
     if (!isExpanded) return
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') setIsExpanded(false)
+      if (e.key === 'Escape') handleCollapse()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
       document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [isExpanded])
+  }, [isExpanded, handleCollapse])
+
+  useLayoutEffect(() => {
+    const box = mapBoxRef.current
+    if (!box) return
+
+    const resetStyles = () => {
+      box.style.transition = ''
+      box.style.clipPath = ''
+      box.style.transform = ''
+      box.style.willChange = ''
+    }
+
+    if (expandState === 'expanding') {
+      const rect = slotRectRef.current
+      if (!rect || rect.width <= 0 || rect.height <= 0) {
+        setExpandState('expanded')
+        return
+      }
+      box.style.transition = 'none'
+      box.style.clipPath = rectToClipInset(rect)
+      box.style.transform = 'scale(0.985)'
+      box.style.willChange = 'clip-path, transform'
+      void box.getBoundingClientRect()
+
+      box.style.transition =
+        'clip-path 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1)'
+      box.style.clipPath = 'inset(0px 0px 0px 0px round 0px)'
+      box.style.transform = 'none'
+
+      animTimerRef.current = window.setTimeout(() => {
+        resetStyles()
+        setExpandState('expanded')
+      }, 390)
+    } else if (expandState === 'collapsing') {
+      const rect = slotRectRef.current
+      if (!rect || rect.width <= 0 || rect.height <= 0) {
+        setExpandState('inline')
+        return
+      }
+      box.style.transition = 'none'
+      box.style.clipPath = 'inset(0px 0px 0px 0px round 0px)'
+      box.style.transform = 'none'
+      box.style.willChange = 'clip-path, transform'
+      void box.getBoundingClientRect()
+
+      box.style.transition =
+        'clip-path 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1)'
+      box.style.clipPath = rectToClipInset(rect)
+      box.style.transform = 'scale(0.99)'
+
+      animTimerRef.current = window.setTimeout(() => {
+        resetStyles()
+        setExpandState('inline')
+      }, 330)
+    } else {
+      resetStyles()
+    }
+
+    return () => {
+      clearAnimTimer()
+    }
+  }, [expandState])
+
+  // Sync sliding carousel transform when index or dock visibility changes (zero drag state churn)
+  useLayoutEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    track.style.transition = 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)'
+    track.style.transform = `translate3d(${-activeIndex * 100}%, 0, 0)`
+  }, [activeIndex, isExpanded, dockCollapsed])
+
+  const handleSelectArea = useCallback(
+    (areaId: string) => setSelectedMapAreaId(areaId),
+    [setSelectedMapAreaId],
+  )
 
   const goToIndex = (nextIdx: number) => {
     if (visibleAreas.length === 0) return
@@ -195,7 +368,8 @@ export function PetaView({
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current
-    if (!drag || drag.pointerId !== e.pointerId) return
+    const track = trackRef.current
+    if (!drag || drag.pointerId !== e.pointerId || !track) return
     const dx = e.clientX - drag.startX
     const dy = e.clientY - drag.startY
 
@@ -210,12 +384,14 @@ export function PetaView({
       try {
         e.currentTarget.setPointerCapture(e.pointerId)
       } catch {}
-      setIsDragging(true)
     }
 
     const atStart = activeIndex === 0 && dx > 0
     const atEnd = activeIndex === visibleAreas.length - 1 && dx < 0
-    setDragOffset(atStart || atEnd ? dx * 0.32 : dx)
+    const offset = atStart || atEnd ? dx * 0.32 : dx
+
+    track.style.transition = 'none'
+    track.style.transform = `translate3d(calc(${-activeIndex * 100}% + ${offset}px), 0, 0)`
   }
 
   const handlePointerEnd = (e: PointerEvent<HTMLDivElement>) => {
@@ -225,17 +401,24 @@ export function PetaView({
     const elapsed = Math.max(1, performance.now() - drag.startTime)
     const velocity = dx / elapsed
 
+    let nextIdx = activeIndex
     if (drag.locked === 'x') {
       if (dx < -48 || (dx < -20 && velocity < -0.35)) {
-        goToIndex(activeIndex + 1)
+        nextIdx = Math.min(visibleAreas.length - 1, activeIndex + 1)
       } else if (dx > 48 || (dx > 20 && velocity > 0.35)) {
-        goToIndex(activeIndex - 1)
+        nextIdx = Math.max(0, activeIndex - 1)
       }
     }
 
     dragRef.current = null
-    setIsDragging(false)
-    setDragOffset(0)
+    const track = trackRef.current
+    if (track) {
+      track.style.transition = 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)'
+      track.style.transform = `translate3d(${-nextIdx * 100}%, 0, 0)`
+    }
+    if (nextIdx !== activeIndex) {
+      goToIndex(nextIdx)
+    }
   }
 
   const handleCarouselKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -249,12 +432,14 @@ export function PetaView({
   }
 
   const handleNavigateDetail = (areaId: string) => {
-    setIsExpanded(false)
+    clearAnimTimer()
+    setExpandState('inline')
     onSelectAreaDetail(areaId)
   }
 
   const handleNavigateTrend = (areaId: string) => {
-    setIsExpanded(false)
+    clearAnimTimer()
+    setExpandState('inline')
     onOpenAreaTrend(areaId)
   }
 
@@ -273,12 +458,10 @@ export function PetaView({
       className="cursor-grab touch-pan-y select-none overflow-hidden rounded-[24px] border border-[var(--color-rule)] shadow-[var(--shadow-card)] active:cursor-grabbing"
     >
       <div
+        ref={trackRef}
         className="flex will-change-transform"
         style={{
-          transform: `translate3d(calc(${-activeIndex * 100}% + ${dragOffset}px), 0, 0)`,
-          transition: isDragging
-            ? 'none'
-            : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: `translate3d(${-activeIndex * 100}%, 0, 0)`,
         }}
       >
         {visibleAreas.map((area) => {
@@ -350,7 +533,12 @@ export function PetaView({
 
   return (
     <div className="px-5 pt-8 pb-36 sm:px-8 sm:pt-12">
-      <header className="flex items-center justify-between gap-3">
+      <header
+        aria-hidden={expandState === 'expanded'}
+        className={`flex items-center justify-between gap-3 ${
+          expandState === 'expanded' ? 'invisible' : ''
+        }`}
+      >
         <div className="min-w-0">
           <p className="text-xs font-medium text-[var(--color-ink-2)]">
             Fakultas Teknik · Jl. Sambaliung
@@ -363,7 +551,10 @@ export function PetaView({
         <MapModeSwitch mapMode={mapMode} onChange={setMapMode} />
       </header>
 
-      <div className="mt-6">
+      <div
+        aria-hidden={expandState === 'expanded'}
+        className={`mt-6 ${expandState === 'expanded' ? 'invisible' : ''}`}
+      >
         <GlassTabs<VehicleFilter>
           aria-label="Filter kendaraan di peta"
           size="md"
@@ -375,121 +566,122 @@ export function PetaView({
         />
       </div>
 
-      {/* Persistent Map Container: switches between inline card and fullscreen without unmounting Three.js */}
-      <div
-        className={
-          isExpanded
-            ? 'fixed inset-0 z-50 isolate h-[100dvh] w-screen overflow-hidden bg-[var(--color-map-ground)]'
-            : 'relative mt-6 h-[300px] w-full overflow-hidden rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-map-ground)] shadow-[var(--shadow-card)] sm:h-[360px]'
-        }
-      >
-        {!isExpanded && (
-          <GlassButtonGroup
-            aria-label="Perluas peta"
-            material="clear"
-            size="sm"
-            className="absolute top-3 right-3 z-30"
-          >
-            <GlassButtonGroupItem
-              reveal="Perluas"
-              aria-label="Perluas peta layar penuh"
-              onClick={() => {
-                setDockCollapsed(false)
-                setIsExpanded(true)
-              }}
-              className="text-[var(--color-ink)]"
+      {/* Flow placeholder stays anchored while persistent map smoothly FLIP-expands to fullscreen */}
+      <div ref={slotRef} className="relative mt-6 h-[300px] w-full sm:h-[360px]">
+        <div
+          ref={mapBoxRef}
+          className={
+            isExpanded
+              ? 'fixed inset-0 z-50 isolate h-[100dvh] w-screen overflow-hidden bg-[var(--color-map-ground)]'
+              : 'absolute inset-0 overflow-hidden rounded-[24px] border border-[var(--color-rule)] bg-[var(--color-map-ground)] shadow-[var(--shadow-card)]'
+          }
+        >
+          {!isExpanded && (
+            <GlassButtonGroup
+              aria-label="Perluas peta"
+              material="clear"
+              size="sm"
+              className="absolute top-3 right-3 z-30"
             >
-              <HugeiconsIcon icon={MaximizeScreenIcon} size={14} strokeWidth={2.1} />
-            </GlassButtonGroupItem>
-          </GlassButtonGroup>
-        )}
+              <GlassButtonGroupItem
+                reveal="Perluas"
+                aria-label="Perluas peta layar penuh"
+                onClick={handleExpand}
+                className="text-[var(--color-ink)]"
+              >
+                <HugeiconsIcon icon={MaximizeScreenIcon} size={14} strokeWidth={2.1} />
+              </GlassButtonGroupItem>
+            </GlassButtonGroup>
+          )}
 
-        {isExpanded && (
-          <div className="pointer-events-none absolute top-3.5 inset-x-3.5 z-30 flex items-center justify-between gap-2">
-            <div className="pointer-events-auto flex items-center gap-2">
-              <MapModeSwitch mapMode={mapMode} onChange={setMapMode} compact />
-              <GlassButtonGroup aria-label="Filter kendaraan" material="clear" size="sm">
+          {isSettledExpanded && (
+            <div className="pointer-events-none absolute top-3.5 inset-x-3.5 z-30 flex items-center justify-between gap-2">
+              <div className="pointer-events-auto flex items-center gap-2">
+                <MapModeSwitch mapMode={mapMode} onChange={setMapMode} compact />
+                <GlassButtonGroup aria-label="Filter kendaraan" material="clear" size="sm">
+                  <GlassButtonGroupItem
+                    onClick={() => setVehicleFilter(NEXT_VEHICLE_FILTER[vehicleFilter])}
+                    aria-label={`Filter kendaraan: ${VEHICLE_BADGE_LABEL[vehicleFilter]}. Ketuk untuk ganti.`}
+                    className="px-3 text-xs font-semibold text-[var(--color-ink)]"
+                  >
+                    {VEHICLE_BADGE_LABEL[vehicleFilter]}
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
+              </div>
+
+              <GlassButtonGroup
+                aria-label="Tutup layar penuh"
+                material="clear"
+                size="sm"
+                className="pointer-events-auto"
+              >
                 <GlassButtonGroupItem
-                  onClick={() => setVehicleFilter(NEXT_VEHICLE_FILTER[vehicleFilter])}
-                  aria-label={`Filter kendaraan: ${VEHICLE_BADGE_LABEL[vehicleFilter]}. Ketuk untuk ganti.`}
-                  className="px-3 text-xs font-semibold text-[var(--color-ink)]"
+                  onClick={handleCollapse}
+                  aria-label="Keluar dari mode layar penuh"
+                  className="gap-1.5 px-3 text-xs font-semibold text-[var(--color-ink)]"
                 >
-                  {VEHICLE_BADGE_LABEL[vehicleFilter]}
+                  <HugeiconsIcon icon={Cancel01Icon} size={14} strokeWidth={2.2} />
+                  <span>Tutup</span>
                 </GlassButtonGroupItem>
               </GlassButtonGroup>
             </div>
+          )}
 
-            <GlassButtonGroup
-              aria-label="Tutup layar penuh"
-              material="clear"
-              size="sm"
-              className="pointer-events-auto"
+          {mapMode === '3d' ? (
+            <Suspense
+              fallback={<Map3DFallback isDark={isDark} isExpanded={isSettledExpanded} />}
             >
-              <GlassButtonGroupItem
-                onClick={() => setIsExpanded(false)}
-                aria-label="Keluar dari mode layar penuh"
-                className="gap-1.5 px-3 text-xs font-semibold text-[var(--color-ink)]"
-              >
-                <HugeiconsIcon icon={Cancel01Icon} size={14} strokeWidth={2.2} />
-                <span>Tutup</span>
-              </GlassButtonGroupItem>
-            </GlassButtonGroup>
-          </div>
-        )}
-
-        {mapMode === '3d' ? (
-          <Suspense fallback={<Map3DFallback />}>
-            <CampusMap3D
+              <CampusMap3D
+                areas={areas}
+                selectedAreaId={selectedArea.id}
+                onSelectArea={handleSelectArea}
+                vehicleFilter={vehicleFilter}
+                isExpanded={isSettledExpanded}
+                bottomControlClass={bottomControlClass}
+              />
+            </Suspense>
+          ) : (
+            <CampusMap
               areas={areas}
               selectedAreaId={selectedArea.id}
-              onSelectArea={setSelectedMapAreaId}
+              onSelectArea={handleSelectArea}
               vehicleFilter={vehicleFilter}
               isExpanded={isExpanded}
+              dockOpen={isSettledExpanded && !dockCollapsed}
               bottomControlClass={bottomControlClass}
             />
-          </Suspense>
-        ) : (
-          <CampusMap
-            areas={areas}
-            selectedAreaId={selectedArea.id}
-            onSelectArea={setSelectedMapAreaId}
-            vehicleFilter={vehicleFilter}
-            mapMode={mapMode}
-            isExpanded={isExpanded}
-            dockOpen={isExpanded && !dockCollapsed}
-            bottomControlClass={bottomControlClass}
-          />
-        )}
+          )}
 
-        {/* Fullscreen Collapsible Zone Dock */}
-        {isExpanded && (
-          <div
-            onKeyDown={handleCarouselKeyDown}
-            tabIndex={0}
-            className="absolute inset-x-3.5 bottom-4 z-30 mx-auto max-w-[440px] outline-none"
-          >
-            <div className="mb-2 flex items-center justify-center">
-              <button
-                type="button"
-                onClick={() => setDockCollapsed((v) => !v)}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/95 px-3.5 text-xs font-semibold text-[var(--color-ink)] shadow-[var(--shadow-card)]"
-              >
-                <HugeiconsIcon
-                  icon={dockCollapsed ? ArrowUp01Icon : ArrowDown01Icon}
-                  size={14}
-                  strokeWidth={2.2}
-                  className="text-[var(--color-accent)]"
-                />
-                <span>
-                  {dockCollapsed
-                    ? `Tampilkan Zona · ${selectedArea.shortName}`
-                    : `Sembunyikan Info (${activeIndex + 1}/${visibleAreas.length})`}
-                </span>
-              </button>
+          {/* Fullscreen Collapsible Zone Dock */}
+          {isSettledExpanded && (
+            <div
+              onKeyDown={handleCarouselKeyDown}
+              tabIndex={0}
+              className="absolute inset-x-3.5 bottom-4 z-30 mx-auto max-w-[440px] outline-none"
+            >
+              <div className="mb-2 flex items-center justify-center">
+                <button
+                  type="button"
+                  onClick={() => setDockCollapsed((v) => !v)}
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/95 px-3.5 text-xs font-semibold text-[var(--color-ink)] shadow-[var(--shadow-card)]"
+                >
+                  <HugeiconsIcon
+                    icon={dockCollapsed ? ArrowUp01Icon : ArrowDown01Icon}
+                    size={14}
+                    strokeWidth={2.2}
+                    className="text-[var(--color-accent)]"
+                  />
+                  <span>
+                    {dockCollapsed
+                      ? `Tampilkan Zona · ${selectedArea.shortName}`
+                      : `Sembunyikan Info (${activeIndex + 1}/${visibleAreas.length})`}
+                  </span>
+                </button>
+              </div>
+              {!dockCollapsed && carouselTrack}
             </div>
-            {!dockCollapsed && carouselTrack}
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Inline Swipeable Zone Dock Carousel */}
