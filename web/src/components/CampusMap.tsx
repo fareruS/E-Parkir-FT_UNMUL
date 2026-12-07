@@ -208,43 +208,48 @@ export const CampusMap = memo(function CampusMap({
   onSelectArea,
   vehicleFilter,
   mapMode,
+  isExpanded = false,
+  dockOpen = false,
+  bottomControlClass = 'bottom-3',
 }: {
   areas: ParkingArea[]
   selectedAreaId: string
   onSelectArea: (areaId: string) => void
   vehicleFilter: VehicleFilter
   mapMode: MapMode
+  isExpanded?: boolean
+  dockOpen?: boolean
+  bottomControlClass?: string
 }) {
   const [zoom, setZoom] = useState(1)
   const areaById = new Map(areas.map((a) => [a.id, a]))
   const is3d = mapMode === '3d'
 
   return (
-    <div className="relative overflow-hidden rounded-[22px] border border-[var(--color-rule)] bg-[var(--color-map-ground)] shadow-[var(--shadow-card)]">
-      {/* Top-left compass & vehicle filter indicator */}
-      <div className="pointer-events-none absolute top-3 left-3 z-20 flex items-center gap-1.5">
-        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-2.5 py-1 text-[11px] font-semibold text-[var(--color-ink)]">
-          <HugeiconsIcon
-            icon={Compass01Icon}
-            size={13}
-            className="text-[var(--color-accent)]"
-          />
-          U
-        </span>
-        {vehicleFilter !== 'all' && (
-          <span className="inline-flex items-center rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-2.5 py-1 text-[11px] font-semibold capitalize text-[var(--color-ink)]">
-            {vehicleFilter}
+    <div className="relative h-full w-full overflow-hidden bg-[var(--color-map-ground)]">
+      {/* Top-left compass & vehicle filter indicator (hidden in fullscreen where top bar lives) */}
+      {!isExpanded && (
+        <div className="pointer-events-none absolute top-3 left-3 z-20 flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-2.5 py-1 text-[11px] font-semibold text-[var(--color-ink)]">
+            <HugeiconsIcon
+              icon={Compass01Icon}
+              size={13}
+              className="text-[var(--color-accent)]"
+            />
+            U
           </span>
-        )}
-        {is3d && (
-          <span className="inline-flex items-center rounded-full border border-[var(--color-accent)]/30 bg-[var(--color-accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-accent)]">
-            3D
-          </span>
-        )}
-      </div>
+          {vehicleFilter !== 'all' && (
+            <span className="inline-flex items-center rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-2.5 py-1 text-[11px] font-semibold capitalize text-[var(--color-ink)]">
+              {vehicleFilter}
+            </span>
+          )}
+        </div>
+      )}
 
-      {/* Top-right compact legend */}
-      <div className="pointer-events-none absolute top-3 right-3 z-20 flex items-center gap-2.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-3 py-1">
+      {/* Bottom-left compact legend */}
+      <div
+        className={`pointer-events-none absolute left-3 z-20 flex items-center gap-2.5 rounded-full border border-[var(--color-rule)] bg-[var(--color-surface)]/92 px-3 py-1 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${bottomControlClass}`}
+      >
         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--color-ink)]">
           <span className="h-2 w-2 rounded-full bg-[var(--color-ok)]" />
           Luang
@@ -264,7 +269,7 @@ export const CampusMap = memo(function CampusMap({
         aria-label="Kontrol zoom peta"
         material="clear"
         size="sm"
-        className="absolute right-3 bottom-3 z-20"
+        className={`absolute right-3 z-20 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${bottomControlClass}`}
       >
         <GlassButtonGroupItem
           onClick={() => setZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))))}
@@ -298,7 +303,15 @@ export const CampusMap = memo(function CampusMap({
       </GlassButtonGroup>
 
       {/* Map viewport with clean architectural transform for 2D/3D and zoom */}
-      <div className="relative aspect-[360/320] w-full overflow-hidden">
+      <div
+        className={
+          isExpanded
+            ? dockOpen
+              ? 'relative flex h-full w-full items-center justify-center overflow-hidden pt-14 pb-[230px]'
+              : 'relative flex h-full w-full items-center justify-center overflow-hidden'
+            : 'relative h-full w-full overflow-hidden'
+        }
+      >
         <div
           className="relative h-full w-full origin-center transition-transform duration-300 ease-[var(--ease-out)]"
           style={{

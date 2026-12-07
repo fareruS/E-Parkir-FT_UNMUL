@@ -15,6 +15,7 @@ export default defineConfig({
     },
   },
   build: {
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -26,6 +27,8 @@ export default defineConfig({
           ) {
             return 'react-vendor'
           }
+          if (normalized.includes('/node_modules/three/examples/')) return 'three-addons'
+          if (normalized.includes('/node_modules/three/')) return 'three-core'
           if (normalized.includes('/node_modules/@ui-sdk/')) return 'ui-sdk'
           if (normalized.includes('/node_modules/@hugeicons/')) return 'icons'
           if (normalized.includes('/src/components/liquid-glass/')) return 'liquid-glass'

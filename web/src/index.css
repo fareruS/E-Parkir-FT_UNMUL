@@ -51,7 +51,7 @@
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
@@ -62,16 +62,16 @@
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
 .tab-slide-right {
-  animation: tab-slide-from-right 240ms var(--ease-out) both;
+  animation: tab-slide-from-right 240ms var(--ease-out) backwards;
 }
 
 .tab-slide-left {
-  animation: tab-slide-from-left 240ms var(--ease-out) both;
+  animation: tab-slide-from-left 240ms var(--ease-out) backwards;
 }
 
 @keyframes bar-grow-in {

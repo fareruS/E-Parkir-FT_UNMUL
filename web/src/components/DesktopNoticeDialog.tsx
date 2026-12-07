@@ -46,7 +46,7 @@ function isHiddenForever(): boolean {
 function hideForever(): void {
   try {
     localStorage.setItem(HIDE_FOREVER_KEY, '1')
-  } catch {}
+  } catch { }
 }
 
 export function DesktopNoticeDialog() {

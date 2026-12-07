@@ -116,8 +116,8 @@ export function CctvVisionPopover({ area }: { area: ParkingArea }) {
       <GlassPopoverContent
         over="edge"
         side="bottom"
-        align="start"
-        className="w-[min(34rem,calc(100vw-2rem))]! rounded-[28px]! p-3.5! sm:p-4!"
+        align="center"
+        className="w-[min(34rem,calc(100vw-2.5rem))]! rounded-[28px]! p-3.5! sm:p-4!"
       >
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex min-w-0 items-center gap-2">
