@@ -27,6 +27,8 @@ export interface Campus3DOptions {
   initialLighting?: LightingMode
   /** Start overhead aligned to 2D ortho framing, then swoop smoothly down to 3D perspective. */
   startFromTopDown?: boolean
+  /** Notifies when camera/animation loop starts or stops moving so clear glass only ticks live while active. */
+  onActivityChange?: (active: boolean) => void
   onSelectArea?: (areaId: string) => void
   onReady?: () => void
   onError?: (error: unknown) => void

@@ -114,9 +114,10 @@ export function createCampus3DScene(container, options = {}) {
   let lastH = Math.max(1, container.clientHeight || 320);
 
   let renderer;
+  const dpr = window.devicePixelRatio || 1;
   try {
     renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: dpr < 2,
       preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
@@ -125,7 +126,7 @@ export function createCampus3DScene(container, options = {}) {
     return null;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+  renderer.setPixelRatio(Math.min(dpr, 1.15));
   renderer.setSize(lastW, lastH, false);
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
@@ -161,10 +162,18 @@ export function createCampus3DScene(container, options = {}) {
   const lastCamPos = camera.position.clone();
   const lastTarget = controls.target.clone();
   let lastFrame = performance.now();
+  let isLoopActive = false;
+
+  const setLoopActive = (active) => {
+    if (isLoopActive === active) return;
+    isLoopActive = active;
+    options.onActivityChange?.(active);
+  };
 
   function animate(now) {
     if (disposed) {
       rafId = 0;
+      setLoopActive(false);
       return;
     }
 
@@ -203,12 +212,14 @@ export function createCampus3DScene(container, options = {}) {
       rafId = requestAnimationFrame(animate);
     } else {
       rafId = 0;
+      setLoopActive(false);
     }
   }
 
   function requestRender(frames = 4) {
     if (disposed) return;
     pendingFrames = Math.max(pendingFrames, frames);
+    setLoopActive(true);
     if (!rafId) {
       lastFrame = performance.now();
       rafId = requestAnimationFrame(animate);
@@ -242,7 +253,8 @@ export function createCampus3DScene(container, options = {}) {
 
   const sunLight = new THREE.DirectionalLight(0xfff6e5, 2.8);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
+  const shadowDim = window.innerWidth < 768 ? 1024 : 1536;
+  sunLight.shadow.mapSize.set(shadowDim, shadowDim);
   sunLight.shadow.camera.near = 10;
   sunLight.shadow.camera.far = 260;
   const shadowExtent = 82;
@@ -289,7 +301,7 @@ export function createCampus3DScene(container, options = {}) {
       uniforms.mieDirectionalG.value = cfg.mieDirectionalG;
       uniforms.sunPosition.value.copy(sunDir);
 
-      const bgRT = new THREE.WebGLCubeRenderTarget(256, {
+      const bgRT = new THREE.WebGLCubeRenderTarget(128, {
         type: cubeRtType,
         generateMipmaps: false,
       });

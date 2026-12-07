@@ -497,7 +497,7 @@ export function PetaView({
           return (
             <article
               key={area.id}
-              className="w-full shrink-0 bg-[var(--color-surface)] p-4 sm:p-5"
+              className="w-full shrink-0 bg-[var(--color-surface)] p-4 sm:p-5 [contain:layout_style]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -607,7 +607,6 @@ export function PetaView({
               aria-label="Perluas peta"
               material="clear"
               size="sm"
-              live
               backdrop="[data-map-backdrop]"
               className="absolute top-3 right-3 z-30"
             >
@@ -630,7 +629,6 @@ export function PetaView({
                   aria-label="Filter kendaraan"
                   material="clear"
                   size="sm"
-                  live
                   backdrop="[data-map-backdrop]"
                 >
                   <GlassButtonGroupItem
@@ -647,7 +645,6 @@ export function PetaView({
                 aria-label="Tutup layar penuh"
                 material="clear"
                 size="sm"
-                live
                 backdrop="[data-map-backdrop]"
                 className="pointer-events-auto"
               >

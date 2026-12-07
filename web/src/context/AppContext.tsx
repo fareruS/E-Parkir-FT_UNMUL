@@ -3,7 +3,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -23,7 +22,6 @@ import type {
 
 const SESSION_KEY = 'eparkir_session'
 const THEME_KEY = 'eparkir_theme'
-const THEME_LEVEL_KEY = 'eparkir_theme_level'
 const MAP_MODE_KEY = 'eparkir_map_mode'
 const DEFAULT_VEHICLE_KEY = 'eparkir_default_vehicle'
 const CACHED_AREAS_KEY = 'eparkir_cached_areas'
@@ -35,7 +33,6 @@ interface AppContextValue {
   lastUpdated: string
   syncStatus: SyncStatus
   themeMode: ThemeMode
-  themeLevel: number
   mapMode: MapMode
   isDark: boolean
   justUnlocked: boolean
@@ -46,7 +43,6 @@ interface AppContextValue {
   defaultVehicle: VehicleFilter
   setDefaultVehicle: (vehicle: VehicleFilter) => void
   setThemeMode: (mode: ThemeMode) => void
-  setThemeLevel: (level: number) => void
   setMapMode: (mode: MapMode) => void
   login: (nim: string, password: string) => Promise<void>
   prepareLogin: (nim: string, password: string) => Promise<UserSession>
@@ -99,18 +95,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return 'light'
   })
 
-  const [themeLevelState, setThemeLevelState] = useState<number>(() => {
-    try {
-      const savedLevel = Number(localStorage.getItem(THEME_LEVEL_KEY))
-      if (Number.isFinite(savedLevel)) {
-        return Math.max(0, Math.min(100, Math.round(savedLevel)))
-      }
-      const mode = localStorage.getItem(THEME_KEY)
-      if (mode === 'dark') return 100
-    } catch {}
-    return 0
-  })
-
   const [justUnlocked, setJustUnlocked] = useState(false)
   const unlockTimerRef = useRef<number>(0)
 
@@ -148,16 +132,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => mql.removeEventListener('change', onChange)
   }, [])
 
-  const effectiveThemeLevel =
-    themeMode === 'system' ? (systemDark ? 100 : 0) : themeLevelState
-  const isDark = effectiveThemeLevel >= 50
+  const isDark = themeMode === 'dark' || (themeMode === 'system' && systemDark)
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('dark', isDark)
     root.dataset.theme = isDark ? 'dark' : 'light'
-    root.style.setProperty('--dark-mix', `${effectiveThemeLevel}%`)
-  }, [isDark, effectiveThemeLevel])
+  }, [isDark])
 
   const refreshAreas = useCallback(async () => {
     const startedAt = Date.now()
@@ -197,24 +178,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setThemeModeState(mode)
     try {
       localStorage.setItem(THEME_KEY, mode)
-    } catch {}
-    if (mode === 'light' || mode === 'dark') {
-      const nextLevel = mode === 'dark' ? 100 : 0
-      setThemeLevelState(nextLevel)
-      try {
-        localStorage.setItem(THEME_LEVEL_KEY, String(nextLevel))
-      } catch {}
-    }
-  }, [])
-
-  const setThemeLevel = useCallback((rawLevel: number) => {
-    const clamped = Math.max(0, Math.min(100, Math.round(rawLevel)))
-    setThemeLevelState(clamped)
-    const nextMode: ThemeMode = clamped >= 50 ? 'dark' : 'light'
-    setThemeModeState(nextMode)
-    try {
-      localStorage.setItem(THEME_LEVEL_KEY, String(clamped))
-      localStorage.setItem(THEME_KEY, nextMode)
     } catch {}
   }, [])
 
@@ -283,7 +246,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       lastUpdated,
       syncStatus,
       themeMode,
-      themeLevel: effectiveThemeLevel,
       mapMode,
       isDark,
       justUnlocked,
@@ -294,7 +256,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       defaultVehicle,
       setDefaultVehicle,
       setThemeMode,
-      setThemeLevel,
       setMapMode,
       login,
       prepareLogin,
@@ -308,7 +269,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       lastUpdated,
       syncStatus,
       themeMode,
-      effectiveThemeLevel,
       mapMode,
       isDark,
       justUnlocked,
@@ -317,7 +277,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       defaultVehicle,
       setDefaultVehicle,
       setThemeMode,
-      setThemeLevel,
       setMapMode,
       login,
       prepareLogin,

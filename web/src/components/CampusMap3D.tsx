@@ -61,6 +61,7 @@ export const CampusMap3D = memo(function CampusMap3D({
   const [activePreset, setActivePreset] = useState<CameraPresetKey | null>(
     'overview',
   )
+  const [sceneMoving, setSceneMoving] = useState(false)
 
   useEffect(() => {
     const el = hostRef.current
@@ -81,6 +82,7 @@ export const CampusMap3D = memo(function CampusMap3D({
       },
       onReady: () => setReady(true),
       onError: () => setFailed(true),
+      onActivityChange: setSceneMoving,
     })
 
     if (!ctrl) {
@@ -92,6 +94,7 @@ export const CampusMap3D = memo(function CampusMap3D({
     return () => {
       ctrl.dispose()
       controllerRef.current = null
+      setSceneMoving(false)
     }
     // Mount WebGL scene once while switching inline <-> fullscreen
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -244,7 +247,7 @@ export const CampusMap3D = memo(function CampusMap3D({
         aria-label="Pengaturan tampilan 3D"
         material="clear"
         size="sm"
-        live
+        live={sceneMoving}
         backdrop="[data-map-backdrop]"
         slack={{ x: 120, fixedWidth: true }}
         className={`absolute left-3 z-20 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${bottomControlClass}`}
@@ -277,7 +280,7 @@ export const CampusMap3D = memo(function CampusMap3D({
         aria-label="Kontrol zoom peta 3D"
         material="clear"
         size="sm"
-        live
+        live={sceneMoving}
         backdrop="[data-map-backdrop]"
         className={`absolute right-3 z-20 transition-[bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${bottomControlClass}`}
       >

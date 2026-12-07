@@ -262,7 +262,7 @@ export function buildParkingAndVehicles(tex, assets) {
 
   motoBodyInst.castShadow = true;
   motoBodyInst.receiveShadow = true;
-  motoDarkInst.castShadow = true;
+  motoDarkInst.castShadow = false;
   motoDarkInst.receiveShadow = false;
   motoWheelsInst.castShadow = false;
   motoWheelsInst.receiveShadow = false;

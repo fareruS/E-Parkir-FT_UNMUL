@@ -58,6 +58,7 @@ export const CampusMap = memo(function CampusMap({
   const { isDark } = useApp()
   const [zoom, setZoom] = useState(1)
   const [isPanning, setIsPanning] = useState(false)
+  const [zoomSettling, setZoomSettling] = useState(false)
 
   const viewportRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -101,7 +102,12 @@ export const CampusMap = memo(function CampusMap({
       }
     }
     applyTransform(zoom, true)
+    setZoomSettling(true)
+    const timer = window.setTimeout(() => setZoomSettling(false), 380)
+    return () => window.clearTimeout(timer)
   }, [zoom, isExpanded])
+
+  const isMapMoving = isPanning || zoomSettling
 
   const showReset = zoom > 1
   const zoomLabel = `${Number(zoom.toFixed(2))}x`
@@ -259,7 +265,7 @@ export const CampusMap = memo(function CampusMap({
           aria-label="Kontrol zoom peta"
           material="clear"
           size="sm"
-          live
+          live={isMapMoving}
           backdrop="[data-map-backdrop]"
           slack={{ x: 140, fixedWidth: true }}
           className="pointer-events-auto"
@@ -309,7 +315,11 @@ export const CampusMap = memo(function CampusMap({
         onPointerMove={handleStagePointerMove}
         onPointerUp={handleStagePointerEnd}
         onPointerCancel={handleStagePointerEnd}
-        style={{ containerType: 'size', touchAction: zoom > 1 ? 'none' : 'pan-y' }}
+        style={{
+          containerType: 'size',
+          contain: 'layout style paint',
+          touchAction: zoom > 1 ? 'none' : 'pan-y',
+        }}
         className={`relative flex h-full w-full items-center justify-center overflow-hidden ${
           zoom > 1 ? (isPanning ? 'cursor-grabbing' : 'cursor-grab') : ''
         } ${isExpanded && dockOpen ? 'pt-14 pb-[230px]' : ''}`}

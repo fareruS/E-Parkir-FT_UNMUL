@@ -7,7 +7,6 @@ import {
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { GlassTabs } from '@/components/liquid-glass'
-import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import {
   GlassDialog,
@@ -19,9 +18,15 @@ import {
   GlassDialogTrigger,
 } from '@/components/liquid-glass/glass-dialog'
 import { useApp } from '@/context/AppContext'
-import type { VehicleFilter } from '@/types/parking'
+import type { ThemeMode, VehicleFilter } from '@/types/parking'
 
 export type SettingsSubPage = 'pusat-bantuan' | 'hubungi-admin' | 'tentang'
+
+const THEME_OPTIONS = [
+  { value: 'light' as ThemeMode, label: 'Terang' },
+  { value: 'dark' as ThemeMode, label: 'Gelap' },
+  { value: 'system' as ThemeMode, label: 'Sistem' },
+] as const
 
 const VEHICLE_OPTIONS = [
   { value: 'all' as VehicleFilter, label: 'Semua' },
@@ -38,9 +43,7 @@ export function PengaturanView({
     user,
     isDark,
     themeMode,
-    themeLevel,
     setThemeMode,
-    setThemeLevel,
     mapMode,
     setMapMode,
     defaultVehicle,
@@ -92,61 +95,18 @@ export function PengaturanView({
         </h2>
 
         <div className="mt-4">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-[var(--color-ink-2)]">
-              Tema Warna ·{' '}
-              <span className="tnum font-semibold text-[var(--color-ink)]">
-                {themeMode === 'system'
-                  ? 'Ikuti Sistem'
-                  : themeLevel <= 5
-                    ? 'Terang'
-                    : themeLevel >= 95
-                      ? 'Gelap'
-                      : `${themeLevel}% Gelap`}
-              </span>
-            </p>
-            <button
-              type="button"
-              aria-pressed={themeMode === 'system'}
-              onClick={() =>
-                setThemeMode(
-                  themeMode === 'system'
-                    ? isDark
-                      ? 'dark'
-                      : 'light'
-                    : 'system',
-                )
-              }
-              className={`inline-flex h-6 cursor-pointer items-center rounded-full border px-2.5 text-[11px] font-semibold transition-colors duration-150 ${
-                themeMode === 'system'
-                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-                  : 'border-[var(--color-rule)] bg-[var(--color-paper-2)] text-[var(--color-ink-2)] hover:text-[var(--color-ink)]'
-              }`}
-            >
-              Sistem
-            </button>
-          </div>
-          <div className="[&>div]:max-w-none">
-            <RangeSlider
-              label=""
-              showValue={false}
-              size="md"
-              startIcon="sun"
-              endIcon="moon"
-              min={0}
-              max={100}
-              step={1}
-              theme={isDark ? 'dark' : 'light'}
-              color={accentHex}
-              value={themeLevel}
-              onChange={setThemeLevel}
-            />
-          </div>
-          <div className="mt-1 flex items-center justify-between text-[10px] font-medium text-[var(--color-ink-3)]">
-            <span>Terang</span>
-            <span>Geser untuk fade mulus</span>
-            <span>Gelap</span>
-          </div>
+          <p className="mb-2.5 text-xs font-medium text-[var(--color-ink-2)]">
+            Tema Warna
+          </p>
+          <GlassTabs<ThemeMode>
+            aria-label="Pilih tema warna"
+            size="md"
+            value={themeMode}
+            onValueChange={setThemeMode}
+            options={THEME_OPTIONS}
+            highlightClassName="bg-[var(--color-surface)]"
+            className="w-full justify-between border border-[var(--color-rule)] bg-[var(--color-paper-2)] [&>*]:flex-1"
+          />
         </div>
 
         <div className="mt-5 border-t border-[var(--color-rule-soft)] pt-5">
