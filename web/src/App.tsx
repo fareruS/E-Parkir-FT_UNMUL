@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useState } from 'react'
 import { BottomNav, type NavTab } from '@/components/BottomNav'
+import { DesktopNoticeDialog } from '@/components/DesktopNoticeDialog'
 import { RouteSkeleton } from '@/components/Skeleton'
 import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import { useApp } from '@/context/AppContext'
@@ -81,6 +82,7 @@ export function App() {
     return (
       <div className="min-h-[100dvh] bg-[var(--color-paper)]">
         <GlassToaster side="top" align="center" maxVisible={2} gather={false} />
+        <DesktopNoticeDialog />
         {publicAdminOpen ? (
           <div className="mx-auto min-h-[100dvh] w-full max-w-[580px]">
             <Suspense fallback={<RouteSkeleton />}>
@@ -99,6 +101,7 @@ export function App() {
   return (
     <div className="relative min-h-[100dvh] w-full bg-[var(--color-paper)]">
       <GlassToaster side="top" align="center" maxVisible={2} gather={false} />
+      <DesktopNoticeDialog />
 
       <main className="mx-auto w-full max-w-[740px] overflow-x-clip">
         {detailAreaId ? (
